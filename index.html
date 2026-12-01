@@ -209,6 +209,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         <button class="btn" type="button" data-preset="rain">雨の夜</button>
         <button class="btn" type="button" data-preset="morning">朝の窓辺</button>
         <button class="btn" type="button" data-preset="voice">声で描く</button>
+        <button class="btn" type="button" data-preset="color">色を聴く</button>
         <button class="btn" type="button" id="btn-copy">コピー</button>
       </div>
       <div class="vocab" id="vocab">
@@ -243,15 +244,15 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         <p class="wx-status" id="mic-status">いまはシミュレーションの音量で動いています。音はこのページの中で大きさを測るだけで、録音も送信もしません。</p>
       </div>
       <div class="wx">
-        <p class="label">明るさを照度につなぐ</p>
+        <p class="label">カメラを明るさと色につなぐ</p>
         <div class="wx-form">
-          <button class="btn" type="button" id="lux-btn" aria-pressed="false">明るさをつなぐ</button>
+          <button class="btn" type="button" id="lux-btn" aria-pressed="false">カメラをつなぐ</button>
           <label class="mic-gain" for="lux-gain">感度
             <input type="range" id="lux-gain" min="-10" max="10" step="1" value="0">
             <span class="num" id="lux-gain-num">±0</span>
           </label>
         </div>
-        <p class="wx-status" id="lux-status">いまはシミュレーションの照度で動いています。照度センサーがあればそれを、なければカメラ映像の平均の明るさを使います。映像は明るさを測るだけで、表示も録画も送信もしません。</p>
+        <p class="wx-status" id="lux-status">いまはシミュレーションの照度・色で動いています。カメラの映像から、照度（明るさ）と 赤み・緑み・青み（色っぽさ）を測ります。カメラがなければ照度センサーを使います（色は取れません）。映像は明るさと色を測るだけで、表示も録画も送信もしません。</p>
       </div>
       <details class="env" id="env">
         <summary>環境を手で動かす</summary>
@@ -273,7 +274,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     </ol>
     <p>各行の右端のバーは、その行がいま渡している値です。行番号を押すと、その行だけが動き、ほかの行は止まります（もう一度押すか Esc で戻ります）。</p>
     <p>すべての値は 0 から 1 の間に揃えてから表現に渡します。<code>#</code> から後ろはメモとして読み飛ばします。</p>
-    <p>何も書かなければ、何も描かれません。<code>空</code> を書くと空の色が、<code>光</code> を書くと太陽・月が、粒の言葉（粒・粒の色・粒の大きさ・粒の速さ）を一つでも書くと流れに漂う粒が、線の言葉（線の色・速さ・軌跡・向き・方角・渦・太さ・数・乱れ）を一つでも書くと流れが現れます。<code>にじみ</code> と <code>うねり</code>（流れのねじれ・ときどき来る大きな渦）は、線や粒にかかる効果です。書かなかったものは何も起きず、流れは書いたとおりにだけ動きます。色は書いた色のまま描きます。<code>音の明るさ</code>・<code>音の激しさ</code>・<code>音の温度</code>・<code>音の距離</code>・<code>音の懐かしさ</code> を書いて「音を鳴らす」を押すと、環境に合わせて音が鳴り続けます（明るさで旋法が、激しさで音の数や和音の速さが、温度で音色の丸さが、距離で響きと広がりが、懐かしさでテープのような揺れやこもりが変わります）。書かなかった言葉は既定の値で動きます。行を消すと、その部分はゆっくり消えていきます。</p>
+    <p>何も書かなければ、何も描かれません。<code>空</code> を書くと空の色が、<code>光</code> を書くと太陽・月が、粒の言葉（粒・粒の色・粒の大きさ・粒の速さ）を一つでも書くと流れに漂う粒が、線の言葉（線の色・速さ・軌跡・向き・方角・渦・太さ・数・乱れ）を一つでも書くと流れが現れます。<code>にじみ</code> と <code>うねり</code>（流れのねじれ・ときどき来る大きな渦）は、線や粒にかかる効果です。書かなかったものは何も起きず、流れは書いたとおりにだけ動きます。色は書いた色のまま描きます。<code>音の明るさ</code>・<code>音の激しさ</code>・<code>音の温度</code>・<code>音の距離</code>・<code>音の懐かしさ</code>・<code>音の進み</code> を書いて「音を鳴らす」を押すと、環境に合わせて音が鳴り続けます（明るさで旋法が、激しさで音の数や和音の速さが、温度で音色の丸さが、距離で響きと広がりが、懐かしさでテープのような揺れやこもりが、進みで和音が緊張から落ち着きへ向かう流れの強さが変わります）。書かなかった言葉は既定の値で動きます。行を消すと、その部分はゆっくり消えていきます。</p>
     <h2>早見表：数値と見え方</h2>
     <p>表現は 0〜1 の値で見え方が決まります。環境は実際の値を 0〜1 に換算して渡します。数値を直接書くときの目安にしてください（例：<code>空 ← 0.75</code> は夕方6時の空）。</p>
     <div class="tbl-wrap"><table class="tbl" id="tbl-out"></table></div>
@@ -282,8 +283,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     <p>気温・風・風向・雨・雲・湿度は、Open-Meteo の気象データにつなぐと実際の値になります（10分ごとに更新）。claude.ai の中で開いているときは外への通信が止められているので、シミュレーションの値で動きます。このHTMLファイルを自分のブラウザや Raspberry Pi の画面で開くと、そのまま実際の天気に反応します。音量はマイク、照度は照度センサーかカメラにつなげます。</p>
     <h2>マイクについて</h2>
     <p>「マイクをつなぐ」を押すと、音量 がその場の実際の音の大きさになります。測るのは大きさだけで、録音も送信もしません。静かな部屋で 35 dB 前後、話し声で 60 dB 前後になるよう合わせてあり、場所によって合わないときは 感度 で上下させます。音を周波数に分けて、<code>低音</code>（20〜250 Hz）・<code>中音</code>（250〜2000 Hz）・<code>高音</code>（2000〜8000 Hz）の強さと、いちばんはっきり鳴っている音の高さ <code>音程</code> も取ります。ノートパソコンの内蔵マイクは低音をあまり拾わないので、低音を使うなら USB マイクがおすすめです。ブラウザの決まりで、https か localhost、または自分のパソコンのファイルとして開いたときに使えます。</p>
-    <h2>明るさについて</h2>
-    <p>「明るさをつなぐ」を押すと、照度 がその場の実際の明るさになります。照度センサーを使えるブラウザ（一部の Android の Chrome など）ではセンサーの lx を、使えないときはカメラ映像の平均の明るさを使います。映像は 32×24 の小さな大きさで明るさを測るだけで、画面に出すことも、録画や送信もしません。カメラは自動で明るさを補正するため、明暗の差は実際より小さく出ます。物足りないときは 感度 を上げてください。</p>
+    <h2>カメラ（明るさと色）について</h2>
+    <p>「カメラをつなぐ」を押すと、照度 がその場の明るさに、<code>赤み</code>・<code>緑み</code>・<code>青み</code> が映っているものの色っぽさになります。灰色・白・黒は 0 で、夕焼けや赤い服・植物・空などが映ると上がります。カメラがないときは、照度センサーを使えるブラウザ（一部の Android の Chrome など）でセンサーの lx を使います（色は取れません）。映像は 32×24 の小さな大きさで明るさと色を測るだけで、画面に出すことも、録画や送信もしません。カメラは自動で明るさを補正するため、明暗の差は実際より小さく出ます。物足りないときは 感度 を上げてください。</p>
     <h2>展示モード</h2>
     <p>「展示モード」を押すと、絵だけが画面いっぱいに出ます。Esc かダブルクリックで戻ります。マウスを動かさなければカーソルは消えます。「環境の一言を出す」で、片隅にいまの環境の言葉を出せます。「軽くする」は、ラズパイのような小さなコンピュータ向けに、解像度と線の数を少し下げ、1秒 30 コマで描きます。</p>
     <p>「展示用リンクをコピー」で、いまのコード・天気の場所・マイク・明るさ・表示の設定が入ったリンクができます。このリンクを開くと、すぐ展示モードで始まります。ラズパイでは、このリンクをブラウザのキオスクモードで開くと、電源を入れるだけで展示が始まります。</p>
@@ -302,7 +303,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const view = { show: false, cap: false, lite: false, fs: false };   // 展示モードの状態
 
   /* ================= Language: vocabulary ================= */
-  const OUT = { "空の色": "sky", "空": "sky", "光": "orb", "粒": "grain", "粒の色": "gcolor", "粒の大きさ": "gsize", "粒の速さ": "gspeed", "にじみ": "bleed", "うねり": "unr", "音の明るさ": "sbright", "音の激しさ": "sintense", "音の温度": "stemp", "音の距離": "sdist", "音の懐かしさ": "snost", "線の色": "color", "色": "color", "速さ": "speed", "軌跡": "trail", "向き": "drift", "方角": "heading", "渦": "swirl", "太さ": "width", "数": "count", "乱れ": "turb" };
+  const OUT = { "空の色": "sky", "空": "sky", "光": "orb", "粒": "grain", "粒の色": "gcolor", "粒の大きさ": "gsize", "粒の速さ": "gspeed", "にじみ": "bleed", "うねり": "unr", "音の明るさ": "sbright", "音の激しさ": "sintense", "音の温度": "stemp", "音の距離": "sdist", "音の懐かしさ": "snost", "音の進み": "sprog", "線の色": "color", "色": "color", "速さ": "speed", "軌跡": "trail", "向き": "drift", "方角": "heading", "渦": "swirl", "太さ": "width", "数": "count", "乱れ": "turb" };
   const OUT_INFO = {
     sky:   { name: "空",     def: 0.5,  tip: "空の色（0 深夜 / 0.5 正午）" },
     orb:   { name: "光",     def: 0.5,  tip: "太陽・月の位置（0 深夜 / 0.5 正午）" },
@@ -316,6 +317,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     sintense: { name: "音の激しさ", def: 0.3, tip: "鳴る音の激しさ（0 静か 〜 1 激しい）。音の数・和音の変わる速さ・音の強さが変わる" },
     stemp: { name: "音の温度", def: 0.5, tip: "鳴る音の温度（0 冷たい 〜 1 あたたかい）。音色の丸さが変わる" },
     sdist: { name: "音の距離", def: 0.4, tip: "鳴る音の距離（0 近い 〜 1 遠い）。残響と広がりが変わる" },
+    sprog: { name: "音の進み", def: 0, tip: "和音の進み方（0 漂う 〜 1 緊張から落ち着きへ向かう）" },
     snost: { name: "音の懐かしさ", def: 0, tip: "鳴る音の懐かしさ（0 いま 〜 1 とても懐かしい）。テープの揺れ・こもり・ノイズ・古めの和音の進み方" },
     color: { name: "線の色", def: 0.5,  tip: "色のつながりの中の位置" },
     speed: { name: "速さ",   def: 0.25, tip: "流れの速さ" },
@@ -328,7 +330,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     turb:  { name: "乱れ",   def: 0.3,  tip: "流れの細かさ" }
   };
   const OUT_ORDER = Object.keys(OUT_INFO);
-  const IN = { "時刻": "time", "時間": "time", "気温": "temp", "温度": "temp", "音量": "sound", "音": "sound", "低音": "bass", "中音": "midr", "高音": "treble", "音程": "pitch", "照度": "lux", "明るさ": "lux", "風": "wind", "風速": "wind", "風向": "winddir", "雨": "rain", "雲": "cloud", "湿度": "humid", "気配": "presence", "人": "presence", "ゆらぎ": "yuragi" };
+  const IN = { "時刻": "time", "時間": "time", "気温": "temp", "温度": "temp", "音量": "sound", "音": "sound", "低音": "bass", "中音": "midr", "高音": "treble", "音程": "pitch", "照度": "lux", "明るさ": "lux", "赤み": "red", "緑み": "green", "青み": "blue", "風": "wind", "風速": "wind", "風向": "winddir", "雨": "rain", "雲": "cloud", "湿度": "humid", "気配": "presence", "人": "presence", "ゆらぎ": "yuragi" };
   // 早見表：値が 0・0.5・1 のときの見え方
   const OUT_TABLE = {
     sky:   ["深夜", "正午", "深夜（0 と同じ）", "0.25 朝6時、0.75 夕方6時"],
@@ -342,6 +344,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     sintense: ["静か（音がまれで、和音はゆっくり変わる）", "ほどほど", "激しい（音が細かく続き、和音が速く変わり、音色も明るく強い）", "既定 0.3。音を鳴らすには「音を鳴らす」ボタンも押す"],
     stemp: ["冷たい（澄んだガラスや鐘のような音）", "中くらい", "あたたかい（丸くこもった、柔らかい音）", ""],
     sdist: ["近い（響きが少なく、すぐそばで左右に広がる）", "少し離れている", "遠い（響きに包まれ、高い音が減り、中央に寄る）", "既定 0.4"],
+    sprog: ["漂う（次の和音はランダム）", "ときどき流れが生まれる", "Ⅱ → Ⅴ → Ⅰ のように、緊張から落ち着きへ向かう", "既定 0。音の懐かしさ が 0.5 より上のときは Ⅰ–Ⅵ–Ⅳ–Ⅴ が優先"],
     snost: ["いまの音", "少し古びた音", "とても懐かしい（テープの揺れ・こもり・かすかなノイズ）", "0.5 より上で、和音が I–vi–IV–V と決まった順に進む"],
     unr:   ["うねりなし", "ときどき大きな渦が来る", "よく渦が来て、模様も大きくねじれる", "線や粒がないと見えない。書かなければ流れは書いたとおりにだけ動く"],
     color: ["つながりの最初の色", "つながりの真ん中", "つながりの最後の色", "書かないときのつながりは 青 … 橙"],
@@ -368,11 +371,14 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ["低音", "30 dB 以下", "60 dB", "90 dB 以上", "20〜250 Hz の強さ。足音・エアコン・音楽のベース"],
     ["中音", "30 dB 以下", "60 dB", "90 dB 以上", "250〜2000 Hz の強さ。話し声・多くの楽器"],
     ["高音", "30 dB 以下", "60 dB", "90 dB 以上", "2000〜8000 Hz の強さ。拍手・鳥の声・食器の音"],
+    ["赤み", "赤っぽさがない", "かなり赤っぽい", "真っ赤", "カメラの映像の赤っぽさ。灰色・白・黒は 0。夕焼け・赤い服・暖色の照明で上がる。小さな変化は なじむ で広げる"],
+    ["緑み", "緑っぽさがない", "かなり緑っぽい", "真緑", "カメラの映像の緑っぽさ。植物・木陰で上がる"],
+    ["青み", "青っぽさがない", "かなり青っぽい", "真っ青", "カメラの映像の青っぽさ。空・夜明け前・青い服・画面の光で上がる"],
     ["音程", "80 Hz（低い声）", "約 400 Hz", "2000 Hz（口笛）", "対数で換算。1 オクターブ ≒ 0.215。はっきりした高さがないときは前の値のまま"],
     ["気配", "だれもいない", "ときどき動く", "すぐそばで動き続けている", "ポインタが動くと上がり、止まると下がる"],
     ["ゆらぎ", "—", "—", "—", "0〜1 を数十秒かけてゆっくり行き来する"]
   ];
-  const IN_LIST = ["時刻", "気温", "音量", "低音", "中音", "高音", "音程", "照度", "風", "風向", "雨", "雲", "湿度", "気配", "ゆらぎ"];
+  const IN_LIST = ["時刻", "気温", "音量", "低音", "中音", "高音", "音程", "照度", "赤み", "緑み", "青み", "風", "風向", "雨", "雲", "湿度", "気配", "ゆらぎ"];
   const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "と", "から"];
   const COLORS = {
     "青": [210, 65, 50], "水色": [190, 65, 62], "藍": [228, 55, 38], "緑": [140, 45, 45], "黄": [50, 85, 55],
@@ -386,7 +392,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   MODS.forEach((w) => WORD_CAT[w] = "mod");
   Object.keys(COLORS).forEach((w) => WORD_CAT[w] = "col");
   const hsl = (c) => `hsl(${c[0]},${c[1]}%,${c[2]}%)`;
-  const OUT_NAMES = "空・光・粒・粒の色・粒の大きさ・粒の速さ・にじみ・うねり・音の明るさ・音の激しさ・音の温度・音の距離・音の懐かしさ・線の色・速さ・軌跡・向き・方角・渦・太さ・数・乱れ";
+  const OUT_NAMES = "空・光・粒・粒の色・粒の大きさ・粒の速さ・にじみ・うねり・音の明るさ・音の激しさ・音の温度・音の距離・音の懐かしさ・音の進み・線の色・速さ・軌跡・向き・方角・渦・太さ・数・乱れ";
   const IN_NAMES = IN_LIST.join("・");
 
   /* ================= Language: tokenizer & parser ================= */
@@ -707,6 +713,19 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 音の明るさ   ← 音程 なじむ ゆっくり 6
 音の激しさ   ← 0.2
 音の距離     ← 0.7
+`,
+    color: `# 色を聴く：「カメラをつなぐ」と「音を鳴らす」を押して、いろいろな色のものを映す
+線の色     ← 青み なじむ   橙 … 紫 … 青    # 青いほど青い線
+数         ← 0.5
+軌跡       ← 0.6
+粒         ← 緑み なじむ                  # 緑のものを映すと粒が増える
+粒の色     ← 緑み なじむ   黄 … 緑
+にじみ     ← 赤み なじむ                  # 赤いほど、にじむ
+うねり     ← 赤み なじむ ゆっくり 3
+音の激しさ   ← 赤み なじむ ゆっくり 2     # 赤は激しく
+音の温度     ← 青み なじむ 反転           # 青は冷たく
+音の明るさ   ← 緑み なじむ ゆっくり 4     # 緑は明るく
+音の距離     ← 0.5
 `
   };
   function setText(t) { src.value = t; compile(t); paint(); try { localStorage.setItem("soyogi-draft", t); } catch (e) {} }
@@ -804,6 +823,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     midr:  { label: "中音", unit: "dB", min: 30, max: 90, step: 1, spread: 5, dec: 0 },
     treble: { label: "高音", unit: "dB", min: 30, max: 90, step: 1, spread: 5, dec: 0 },
     pitch: { label: "音程", unit: "Hz", min: 80, max: 2000, step: 1, spread: 0, dec: 0 },
+    red:   { label: "赤み", unit: "%", min: 0, max: 100, step: 1, spread: 4, dec: 0 },
+    green: { label: "緑み", unit: "%", min: 0, max: 100, step: 1, spread: 4, dec: 0 },
+    blue:  { label: "青み", unit: "%", min: 0, max: 100, step: 1, spread: 4, dec: 0 },
     lux:   { label: "照度", unit: "lx", min: 0, max: 1000, step: 1, spread: 0, dec: 0 },
     wind:  { label: "風",   unit: "m/s", min: 0, max: 10, step: 0.1, spread: 1.5, dec: 1 },
     winddir: { label: "風向", unit: "°", min: 0, max: 360, step: 1, spread: 25, dec: 0 },
@@ -814,6 +836,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const WEATHER_KEYS = ["temp", "wind", "winddir", "rain", "cloud", "humid"];
   const KEYS = Object.keys(S);
   const MIC_KEYS = ["sound", "bass", "midr", "treble", "pitch"];   // マイクから取るもの
+  const CAM_COLOR_KEYS = ["red", "green", "blue"];                  // カメラの色から取るもの
   function baseline(key, h) {
     switch (key) {
       case "temp": return 15 + 7 * Math.sin(2 * Math.PI * (h - 9) / 24);
@@ -821,6 +844,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       case "bass": return (h > 7 && h < 22) ? 40 : 33;
       case "midr": return (h > 7 && h < 22) ? 45 : 34;
       case "treble": return (h > 7 && h < 22) ? 36 : 31;
+      case "red": return (h >= 16 && h < 19) ? 25 : 8;      // 夕方は赤っぽい
+      case "green": return (h >= 9 && h < 16) ? 12 : 6;
+      case "blue": return (h >= 19 || h < 6) ? 22 : 14;     // 夜は青っぽい
       case "lux": if (h >= 7 && h < 17) return 520; if ((h >= 5.5 && h < 7) || (h >= 17 && h < 19)) return 160; return 45;
       case "winddir": return 270;
       case "cloud": return 40;
@@ -861,6 +887,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       if (S[k].mode !== "manual") return;
       if (MIC_KEYS.includes(k) && mic.on) { S[k].mode = "mic"; }
       else if (k === "lux" && light.on) { S[k].mode = "light"; if (light.lux != null) S[k].target = light.lux; }
+      else if (CAM_COLOR_KEYS.includes(k) && light.on && light.kind === "camera") { S[k].mode = "light"; }
       else if (weather.connected && WEATHER_KEYS.includes(k)) { S[k].mode = "weather"; S[k].target = weather.values[k]; }
       else { S[k].mode = "auto"; newTarget(k); }
     });
@@ -894,6 +921,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       midr: clamp((S.midr.value - 30) / 60, 0, 1),
       treble: clamp((S.treble.value - 30) / 60, 0, 1),
       pitch: clamp(Math.log(S.pitch.value / 80) / Math.log(2000 / 80), 0, 1),   // 80 Hz〜2000 Hz を対数で
+      red: clamp(S.red.value / 100, 0, 1),
+      green: clamp(S.green.value / 100, 0, 1),
+      blue: clamp(S.blue.value / 100, 0, 1),
       lux: clamp(Math.log10(S.lux.value + 1) / 3, 0, 1),
       wind: clamp(S.wind.value / 10, 0, 1),
       winddir: clamp(S.winddir.value / 360, 0, 1),
@@ -981,7 +1011,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const DEFAULT_RAMP = [COLORS["青"], COLORS["橙"]];
   const VOID = [9, 11, 10];   // 何も書かれていないときの色
   const GRAIN_KEYS = ["grain", "gcolor", "gsize", "gspeed"];   // どれか一つでも書くと粒が現れる
-  const SOUND_KEYS = ["sbright", "sintense", "stemp", "sdist", "snost"];   // どれか一つでも書くと音が鳴る（「音を鳴らす」を押したとき）
+  const SOUND_KEYS = ["sbright", "sintense", "stemp", "sdist", "snost", "sprog"];   // どれか一つでも書くと音が鳴る（「音を鳴らす」を押したとき）
   const FLOW_KEYS = OUT_ORDER.filter((k) => k !== "sky" && k !== "orb" && k !== "bleed" && k !== "unr" && !GRAIN_KEYS.includes(k) && !SOUND_KEYS.includes(k));
   const layerTarget = () => ({ sky: program.sky ? 1 : 0, orb: program.orb ? 1 : 0, grain: GRAIN_KEYS.some((k) => program[k]) ? 1 : 0, bleed: program.bleed ? 1 : 0, unr: program.unr ? 1 : 0, snd: SOUND_KEYS.some((k) => program[k]) ? 1 : 0, flow: FLOW_KEYS.some((k) => program[k]) ? 1 : 0 });
   const layer = { sky: 0, orb: 0, grain: 0, bleed: 0, unr: 0, snd: 0, flow: 0 };
@@ -1480,7 +1510,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   function setL(text, kind) { const el = $("lux-status"); el.textContent = text; el.className = "wx-status" + (kind ? " " + kind : ""); }
   function lightUI() {
     const b = $("lux-btn");
-    b.textContent = light.on ? "明るさを止める" : "明るさをつなぐ";
+    b.textContent = light.on ? "カメラを止める" : "カメラをつなぐ";
     b.setAttribute("aria-pressed", light.on ? "true" : "false");
   }
   function feedLux(lx) {
@@ -1490,10 +1520,11 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   function begin(kind) {
     light.on = true; light.kind = kind;
     if (S.lux.mode !== "manual") S.lux.mode = "light";
+    if (kind === "camera") CAM_COLOR_KEYS.forEach((k) => { if (S[k].mode !== "manual") S[k].mode = "light"; });
     try { localStorage.setItem("soyogi-light", kind); } catch (e) {}
     setL(kind === "sensor"
       ? "照度センサーにつながっています。照度 はこの場所の実際の明るさ（lx）で動きます。"
-      : "カメラの明るさにつながっています。照度 はこの場所の明るさで動きます（カメラの自動補正で、差は実際より小さめに出ます）。", "ok");
+      : "カメラにつながっています。照度 は映像の明るさ、赤み・緑み・青み は映像の色で動きます（カメラの自動補正で、明るさの差は実際より小さめに出ます）。", "ok");
     lightUI();
   }
   function trySensor() {
@@ -1535,10 +1566,20 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         if (!light.video || light.video.readyState < 2) return;
         light.cx.drawImage(light.video, 0, 0, 32, 24);
         const d = light.cx.getImageData(0, 0, 32, 24).data;
-        let sum = 0;
-        for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
-        const y = sum / (d.length / 4) / 255;
+        let sum = 0, rs = 0, gs = 0, bs = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          sum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          // 色っぽさ：その色がほかの二色よりどれだけ強いか。灰色・白・黒は 0、純色は 1
+          rs += Math.max(0, r - Math.max(g, b)); gs += Math.max(0, g - Math.max(r, b)); bs += Math.max(0, b - Math.max(r, g));
+        }
+        const n = d.length / 4, y = sum / n / 255;
         feedLux((Math.pow(10, 3 * y) - 1) * Math.pow(10, light.gain / 10));
+        // 映像の一部だけ色があっても伝わるよう 2.5 倍にしてから、0〜100 % に収める
+        [["red", rs], ["green", gs], ["blue", bs]].forEach(([k, v]) => {
+          light[k] = clamp(v / n / 255 * 2.5 * 100, 0, 100);
+          if (S[k].mode === "light") S[k].target = light[k];
+        });
       };
       sample();
       light.timer = setInterval(sample, 500);
@@ -1558,15 +1599,16 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   }
   async function startLightInner() {
     setL("明るさを測る準備をしています…");
-    if (await trySensor()) return;
+    // 色も取れるカメラを先に使い、カメラがないときだけ照度センサーを使う
     await tryCamera();
+    if (!light.on && await trySensor()) return;
   }
   function stopLight() {
     if (light.sensor) light.sensor.stop();
     if (light.stream) light.stream.getTracks().forEach((t) => t.stop());
     clearInterval(light.timer);
     Object.assign(light, { on: false, kind: null, sensor: null, stream: null, video: null, timer: 0, lux: null });
-    if (S.lux.mode === "light") { S.lux.mode = "auto"; newTarget("lux"); }
+    ["lux", ...CAM_COLOR_KEYS].forEach((k) => { if (S[k].mode === "light") { S[k].mode = "auto"; newTarget(k); } });
     try { localStorage.removeItem("soyogi-light"); } catch (e) {}
     setL("明るさを止めました。シミュレーションの照度に戻っています。");
     lightUI();
@@ -1668,7 +1710,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   }
   function soundMsg() {
     return SOUND_KEYS.some((k) => program[k])
-      ? `音を鳴らしています（いまの旋法：${modeNow()[0]}）。` + (mic.on ? "マイクが鳴らした音も拾うので、ヘッドホンがおすすめです。" : "")
+      ? `音を鳴らしています（いまの旋法：${modeNow()[0]}・和音：${ROMAN[((snd.degree % 7) + 7) % 7]}）。` + (mic.on ? "マイクが鳴らした音も拾うので、ヘッドホンがおすすめです。" : "")
       : "音を鳴らす準備ができました。音の言葉（音の明るさ・音の激しさ・音の温度・音の距離・音の懐かしさ）を書くと鳴り始めます。";
   }
   function stopSound() {
@@ -1684,7 +1726,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   $("snd-btn").addEventListener("click", () => (snd.on ? stopSound() : startSound(false)));
 
   // いまの雰囲気の値
-  const mood = () => ({ bright: clamp(P.sbright, 0, 1), inten: clamp(P.sintense, 0, 1), temp: clamp(P.stemp, 0, 1), dist: clamp(P.sdist, 0, 1), nost: clamp(P.snost, 0, 1) });
+  const mood = () => ({ bright: clamp(P.sbright, 0, 1), inten: clamp(P.sintense, 0, 1), temp: clamp(P.stemp, 0, 1), dist: clamp(P.sdist, 0, 1), nost: clamp(P.snost, 0, 1), prog: clamp(P.sprog, 0, 1) });
   function voice(type, freq, det) {   // 音を一つ作り、テープの揺れをつなぐ
     const o = snd.ac.createOscillator();
     o.type = type; o.frequency.value = freq; o.detune.value = det || 0;
@@ -1696,12 +1738,30 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   // 和音：いまの旋法で、主音・4 度・5 度・6 度・2 度あたりを行き来する。懐かしいときは I–vi–IV–V の決まった進み方
   const DEGREE_MOVES = [0, 3, 4, 5, 1, 3, 0, 4];
   const OLD_PROGRESSION = [0, 5, 3, 4];
+  /* 音の進み：機能和声（和音の役割）にもとづく、次の和音の選びやすさ。
+     落ち着き（Ⅰ・Ⅵ）→ 広がり（Ⅳ・Ⅱ）→ 緊張（Ⅴ）→ 落ち着き（Ⅰ）と向かう流れ。
+     Ⅴ のあとは 8 割で Ⅰ に戻り（解決）、2 割で Ⅵ にそれる（偽終止）。 */
+  const FUNCTIONAL = {
+    0: [[3, 0.35], [5, 0.25], [1, 0.25], [4, 0.15]],   // Ⅰ → Ⅳ・Ⅵ・Ⅱ・Ⅴ
+    5: [[1, 0.45], [3, 0.45], [4, 0.10]],              // Ⅵ → Ⅱ・Ⅳ・Ⅴ
+    3: [[4, 0.55], [1, 0.25], [0, 0.20]],              // Ⅳ → Ⅴ・Ⅱ・Ⅰ
+    1: [[4, 0.85], [3, 0.15]],                         // Ⅱ → Ⅴ・Ⅳ
+    4: [[0, 0.80], [5, 0.20]],                         // Ⅴ → Ⅰ・Ⅵ
+    2: [[5, 0.60], [3, 0.40]]                          // Ⅲ → Ⅵ・Ⅳ
+  };
+  function pick(list) { let r = Math.random(); for (const [v, p] of list) { if ((r -= p) <= 0) return v; } return list[list.length - 1][0]; }
+  const ROMAN = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ"];
   function playChord(t, mode, m) {
-    const dur = lerp(16, 4, m.inten);   // 激しいほど和音が速く変わる
+    let dur = lerp(16, 4, m.inten);   // 激しいほど和音が速く変わる
+    const prev = ((snd.degree % 7) + 7) % 7;
     if (m.nost > 0.5) { snd.degree = OLD_PROGRESSION[snd.prog % OLD_PROGRESSION.length]; snd.prog++; }
-    else snd.degree = DEGREE_MOVES[Math.floor(Math.random() * DEGREE_MOVES.length)];
+    else if (Math.random() < m.prog) snd.degree = pick(FUNCTIONAL[prev] || FUNCTIONAL[0]);   // 進みが強いほど、流れに沿って選ぶ
+    else snd.degree = DEGREE_MOVES[Math.floor(Math.random() * DEGREE_MOVES.length)];       // それ以外は漂う
+    // 進みが強いと、緊張の和音（Ⅴ）は短めに、落ち着きの和音（Ⅰ）は長めに鳴らして、行き先をはっきりさせる
+    if (snd.degree === 4) dur *= 1 - 0.25 * m.prog;
+    if (snd.degree === 0) dur *= 1 + 0.3 * m.prog;
     const tones = [0, 2, 4];
-    if (m.bright > 0.55 || m.nost > 0.5) tones.push(6);   // 明るいとき・懐かしいときは 7 度を足す
+    if (m.bright > 0.55 || m.nost > 0.5 || (snd.degree === 4 && m.prog > 0.5)) tones.push(6);   // 明るいとき・懐かしいとき・進みが強い Ⅴ は 7 度を足す（Ⅴ7 は緊張が強い）
     if (m.inten > 0.6) tones.push(8);                     // 激しいときは 9 度も足す
     snd.chord = tones.map((k) => snd.degree + k);
     const att = lerp(3.5, 0.8, m.inten) * (1 + m.dist * 0.6), rel = lerp(5, 1.5, m.inten) * (1 + m.dist * 0.6);
