@@ -206,6 +206,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         <button class="btn" type="button" data-preset="window">環境の窓</button>
         <button class="btn" type="button" data-preset="night">夜の呼吸</button>
         <button class="btn" type="button" data-preset="noise">ざわめき</button>
+        <button class="btn" type="button" data-preset="rain">雨の夜</button>
+        <button class="btn" type="button" data-preset="morning">朝の窓辺</button>
+        <button class="btn" type="button" data-preset="voice">声で描く</button>
         <button class="btn" type="button" id="btn-copy">コピー</button>
       </div>
       <div class="vocab" id="vocab">
@@ -659,6 +662,51 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 軌跡   ← 0.2
 渦     ← 気配
 うねり ← 音量 なじむ
+`,
+    rain: `# 雨の夜のコンビニ帰り（「音を鳴らす」を押すと音も）
+空       ← 0.9                 # 夜の9時半ごろ
+光       ← 0.9                 # のぼってきた月
+線の色   ← ゆらぎ 藍 … 金       # 遠くの看板の明かり
+数       ← 0.3
+軌跡     ← 0.8
+うねり   ← 風
+粒       ← 雨 と 湿度           # 雨と湿り気で、しずくが増える
+粒の色   ← ゆらぎ 水色 … 白
+粒の速さ ← 風 + 0.2
+にじみ   ← 湿度                 # 濡れた街灯のようににじむ
+音の明るさ   ← 0.35            # 少し切ない
+音の激しさ   ← 雨 + 0.15 ゆっくり 5
+音の温度     ← 0.3             # 冷たい空気
+音の距離     ← 湿度
+音の懐かしさ ← 0.6
+`,
+    morning: `# 朝の窓辺：明るさと時刻で、絵も音もゆっくり目覚める
+空       ← 時刻
+光       ← 時刻
+線の色   ← 照度 なじむ   桃 … 金 … 白
+速さ     ← 照度 なじむ ゆっくり 4
+太さ     ← 0.1
+粒       ← 照度 反転 × 0.6     # 暗いうちほど光の粒が多い
+粒の色   ← 0.8   金 … 白
+にじみ   ← 0.4
+音の明るさ   ← 照度 なじむ ゆっくり 10
+音の激しさ   ← 0.15
+音の温度     ← 気温
+音の距離     ← 0.5
+`,
+    voice: `# 声で描く：「マイクをつなぐ」を押して、声や手拍子で（音も鳴らすならヘッドホンで）
+空       ← 0.05
+線の色   ← 音程 なじむ   藍 … 水色 … 金
+速さ     ← 音量 なじむ
+渦       ← 低音 なじむ   近く 40
+粒       ← 高音 なじむ
+粒の色   ← 音程 なじむ   紫 … 桃
+粒の大きさ ← 中音 なじむ
+にじみ   ← 0.5
+うねり   ← 音量 なじむ ゆっくり 3
+音の明るさ   ← 音程 なじむ ゆっくり 6
+音の激しさ   ← 0.2
+音の距離     ← 0.7
 `
   };
   function setText(t) { src.value = t; compile(t); paint(); try { localStorage.setItem("soyogi-draft", t); } catch (e) {} }
