@@ -185,6 +185,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       <div class="btns show-ctl">
         <button class="btn" type="button" id="btn-show">展示モード</button>
         <button class="btn" type="button" id="btn-screen" aria-pressed="false">別の画面で展示</button>
+        <button class="btn" type="button" id="btn-screen-fs" hidden>展示を全画面に</button>
         <button class="btn" type="button" id="btn-link">展示用リンクをコピー</button>
         <button class="btn" type="button" id="snd-btn" aria-pressed="false">音を鳴らす</button>
         <label class="chk"><input type="checkbox" id="opt-cap"> 環境の一言を出す</label>
@@ -1840,7 +1841,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 
   function goFull() {
     if (!document.documentElement.requestFullscreen) return;
-    document.documentElement.requestFullscreen().then(() => { view.fs = true; $("show-hint").classList.remove("on"); }).catch(() => {});
+    return document.documentElement.requestFullscreen()
+      .then(() => { view.fs = true; $("show-hint").classList.remove("on"); return "ok"; })
+      .catch((e) => e.name + ": " + e.message);
   }
   function setOpt(name, on, save) {
     view[name] = on;
@@ -1932,22 +1935,30 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       if (m.lite !== view.lite) setOpt("lite", !!m.lite, false);
     }
     if (view.linked && m.type === "close") window.close();
-    if (!view.linked && m.type === "hello") sendLive();   // 開いたばかりの展示の画面に、いまのコードを渡す
+    if (!view.linked && m.type === "hello") sendLive();
+    if (!view.linked && m.type === "fullres") {   // 展示の窓が全画面になれたかの返事
+      const st = $("link-status"); st.hidden = false;
+      st.className = "wx-status" + (m.res === "ok" ? "" : " err");
+      st.textContent = m.res === "ok" ? "展示の画面を全画面にしました。" : "展示の画面を全画面にできませんでした（" + m.res + "・操作の受け渡し：" + m.act + "）。展示の窓を一度クリックしてください。";
+    }   // 開いたばかりの展示の画面に、いまのコードを渡す
   };
+  async function screenPerm() {
+    // 画面の配置を知る許可（Window Management API）。"granted" / "prompt" / "denied" / "none"
+    if (!("getScreenDetails" in window)) return "none";
+    try { return (await navigator.permissions.query({ name: "window-management" })).state; } catch (e) { return "prompt"; }
+  }
   async function otherScreen() {
-    // 画面の配置を知る機能（Window Management API）があれば、いまの画面ではないモニターを選ぶ
-    if ("getScreenDetails" in window) {
-      try {
-        const d = await window.getScreenDetails();
-        const o = d.screens.find((x) => x !== d.currentScreen) || null;
-        if (o) return { left: o.availLeft, top: o.availTop, width: o.availWidth, height: o.availHeight, found: true };
-      } catch (e) {}
-    }
-    return { left: (screen.availLeft || 0) + 40, top: (screen.availTop || 0) + 40, width: Math.round(screen.availWidth * 0.6), height: Math.round(screen.availHeight * 0.6), found: false };
+    try {
+      const d = await window.getScreenDetails();
+      const o = d.screens.find((x) => x !== d.currentScreen);
+      if (o) return { left: o.availLeft, top: o.availTop, width: o.availWidth, height: o.availHeight, found: true, count: d.screens.length };
+      return { found: false, count: d.screens.length };
+    } catch (e) { return { found: false, count: 0 }; }
   }
   function screenUI() {
     const on = !!(live.win && !live.win.closed);
     $("btn-screen").textContent = on ? "展示の画面を閉じる" : "別の画面で展示";
+    $("btn-screen-fs").hidden = !on;
     $("btn-screen").setAttribute("aria-pressed", String(on));
     if (!on && live.win) {
       live.win = null; clearInterval(live.timer);
@@ -1956,22 +1967,44 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   }
   $("btn-screen").addEventListener("click", async () => {
     const st = $("link-status");
+    const say = (t, err) => { st.hidden = false; st.className = "wx-status" + (err ? " err" : ""); st.textContent = t; };
     if (live.win && !live.win.closed) { live.ch && live.ch.postMessage({ type: "close" }); live.win.close(); screenUI(); return; }
-    const pre = window.open("", "soyogi-show", "popup,width=640,height=400");   // クリックのうちに窓を開いておく（あとからだとブラウザに止められる）
-    if (!pre) { st.hidden = false; st.className = "wx-status err"; st.textContent = "新しい窓を開けませんでした。このページのポップアップを許可してください。"; return; }
-    const sc = await otherScreen();
+    const perm = await screenPerm();
+    if (perm === "prompt") {
+      // 先に許可だけを聞く。窓を同時に開くと、許可の表示が窓の後ろに隠れてしまう
+      say("どのモニターに出すかを知るための許可を聞いています。ブラウザの表示で「許可」を押してから、もう一度「別の画面で展示」を押してください。");
+      const sc = await otherScreen();
+      if (sc.count) say(sc.found ? "許可されました。もう一度「別の画面で展示」を押すと、もう一台のモニターに開きます。" : "許可されましたが、モニターが1台しか見つかりません。2台目をつないでから、もう一度押してください。", !sc.found);
+      else say("許可されなかったので、いまの画面に開きます。もう一度押して、開いた窓を2台目のモニターへ動かしてください。");
+      return;
+    }
+    let sc = { found: false };
+    if (perm === "granted") sc = await otherScreen();
     const url = showLink() + "&screen=1";
+    const feat = sc.found
+      ? `popup,fullscreen,left=${sc.left},top=${sc.top},width=${sc.width},height=${sc.height}`   // fullscreen は、対応するブラウザなら最初から全画面で開く
+      : `popup,left=${(screen.availLeft || 0) + 60},top=${(screen.availTop || 0) + 60},width=${Math.round(screen.availWidth * 0.6)},height=${Math.round(screen.availHeight * 0.6)}`;
+    const w = window.open(url, "soyogi-show", feat);
+    if (!w) { say("新しい窓を開けませんでした。アドレスバーの右端のアイコンから、このページのポップアップを許可してください。", true); return; }
     let soundMoved = false;
     if (snd.on) { stopSound(); soundMoved = true; }   // 音は展示の画面だけで鳴らす（二重に鳴らさない）
-    try { pre.moveTo(sc.left, sc.top); pre.resizeTo(sc.width, sc.height); } catch (e) {}
-    pre.location.href = url;
-    live.win = pre;
+    live.win = w;
     clearInterval(live.timer); live.timer = setInterval(screenUI, 1000);
     screenUI();
-    st.hidden = false; st.className = "wx-status";
-    st.textContent = (sc.found ? "もう一台のモニターに展示の画面を開きました。" : "展示の画面を開きました。もう一台のモニターへ窓を動かしてください。")
+    say((sc.found ? "もう一台のモニターに展示の画面を開きました。" : "展示の画面を開きました。窓を2台目のモニターへ動かしてください。")
       + "展示の画面を一度クリックすると全画面になります。ここでコードを書き換えると、すぐ展示に反映されます。"
-      + (soundMoved ? "音は展示の画面で鳴らします。" : "");
+      + (soundMoved ? "音は展示の画面で鳴らします。" : ""));
+  });
+  $("btn-screen-fs").addEventListener("click", () => {
+    const w = live.win;
+    if (!w || w.closed) return;
+    // 押した操作を展示の窓に渡す（Capability Delegation）。対応していないブラウザでは、展示の窓を一度クリックしてもらう
+    try { w.postMessage({ type: "full" }, { targetOrigin: location.origin, delegate: "fullscreen" }); }
+    catch (e) {
+      w.postMessage({ type: "full" }, location.origin);
+      const st = $("link-status"); st.hidden = false; st.className = "wx-status err";
+      st.textContent = "このブラウザでは、ここから全画面にできませんでした（" + e.name + ": " + e.message + "）。展示の窓を一度クリックしてください。";
+    }
   });
   window.addEventListener("pagehide", () => { if (!view.linked && live.win && !live.win.closed) live.win.close(); });
 
@@ -2013,8 +2046,12 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   if (view.linked) {
     $("show-hint").textContent = "クリックで全画面になります";
     $("show-hint").classList.add("on"); clearTimeout(hintT);
-    const first = () => { if (!document.fullscreenElement) goFull(); };
-    cv.addEventListener("click", first);
+    document.addEventListener("click", () => { if (!document.fullscreenElement) goFull(); });
+    // 編集画面の「展示を全画面に」から。押した操作を、この窓に渡してもらって全画面にする
+    window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.type === "full") {
+      const r = goFull();
+      if (r && r.then) r.then((res) => live.ch && live.ch.postMessage({ type: "fullres", res, act: navigator.userActivation ? navigator.userActivation.isActive : null }));
+    } });
     if (live.ch) live.ch.postMessage({ type: "hello" });
   }   // リンクから開いたときは全画面にできない（ブラウザの決まり）ので、キオスクモードで全画面にする
   requestAnimationFrame(frame);
