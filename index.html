@@ -1681,7 +1681,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   }
   /* 音の流れ：
      和音 → 和音の音色フィルター ┐
-     鐘   ─────────────────────┴→ まとめ → こもり（懐かしさ）→ 空気（距離）┬→ 直接の音 ┬→ 圧縮 → 出力
+     鐘   ─────────────────────┴→ まとめ → 低い音を削る → こもり（懐かしさ）→ 空気（距離）┬→ 直接の音 ┬→ 圧縮 → 出力
                                                                          └→ 残響 ───┘
      テープのヒス ───────────────────────────────────────────────────────────→ 圧縮 */
   async function startSound(fromLink) {
@@ -1694,10 +1694,12 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
       comp.connect(out); out.connect(ac.destination);
       const mix = ac.createGain();
+      // いちばん低い音（およそ 90Hz より下）を削る。低い音が続くと、耳や頭が押されるように感じやすいため
+      const lowcut = ac.createBiquadFilter(); lowcut.type = "highpass"; lowcut.frequency.value = 90; lowcut.Q.value = 0.5;
       const lofi = ac.createBiquadFilter(); lofi.type = "lowpass"; lofi.frequency.value = 18000; lofi.Q.value = 0.5;
       const air = ac.createBiquadFilter(); air.type = "lowpass"; air.frequency.value = 16000; air.Q.value = 0.3;
       const dry = ac.createGain(), rev = makeReverb(ac), wet = ac.createGain();
-      mix.connect(lofi); lofi.connect(air); air.connect(dry); dry.connect(comp); air.connect(rev); rev.connect(wet); wet.connect(comp);
+      mix.connect(lowcut); lowcut.connect(lofi); lofi.connect(air); air.connect(dry); dry.connect(comp); air.connect(rev); rev.connect(wet); wet.connect(comp);
       const padFilter = ac.createBiquadFilter(); padFilter.type = "lowpass"; padFilter.frequency.value = 900; padFilter.Q.value = 0.4;
       const pad = ac.createGain(); pad.gain.value = 0.9; pad.connect(padFilter); padFilter.connect(mix);
       const bell = ac.createGain(); bell.connect(mix);
@@ -1709,7 +1711,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       hissF.type = "bandpass"; hissF.frequency.value = 5000; hissF.Q.value = 0.7; hissG.gain.value = 0;
       hiss.connect(hissF); hissF.connect(hissG); hissG.connect(comp); hiss.start();
       Object.assign(snd, { on: true, ac, out, comp, mix, lofi, air, dry, wet, pad, padFilter, bell, wobble, wowG, flG, hissG,
-        nextBell: ac.currentTime + 1, nextChord: ac.currentTime + 0.1, degree: 0, prog: 0, waves: null, gaps: [], beat: 0, grid0: 0 });   // 波形は AudioContext ごとに作り直す
+        nextBell: ac.currentTime + 1, nextChord: ac.currentTime + 0.1, nextHush: ac.currentTime + hushGap(), hushEnd: 0, degree: 0, prog: 0, waves: null, gaps: [], beat: 0, grid0: 0 });   // 波形は AudioContext ごとに作り直す
       try { localStorage.setItem("soyogi-sound", "1"); } catch (e) {}
       if (ac.state === "suspended") {
         // リンクから開いたときなど、ブラウザが自動再生を止めたら、最初のクリックかキーで鳴らし始める
@@ -1721,10 +1723,14 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     snd.busy = false;
     sndUI();
   }
+  // 静かな時間：数分おきに、しばらく何も鳴らさない（耳を休ませる）
+  const hushGap = () => 180 + Math.random() * 180;   // 次の静かな時間まで 3〜6 分
+  const hushing = () => !!snd.ac && snd.ac.currentTime < snd.hushEnd;
   function soundMsg() {
     return SOUND_KEYS.some((k) => program[k])
       ? (SOUND_KEYS.some((k) => !BELL_KEYS.includes(k) && program[k])
-        ? (snd.ac && snd.gaps.some(([a, b]) => snd.ac.currentTime >= a && snd.ac.currentTime < b)
+        ? (hushing() ? `音を鳴らしています（いまは静かな時間。しばらくすると戻ります）。`
+          : snd.ac && snd.gaps.some(([a, b]) => snd.ac.currentTime >= a && snd.ac.currentTime < b)
           ? `音を鳴らしています（いまの旋法：${modeNow()[0]}・いまは間）。`
           : `音を鳴らしています（いまの旋法：${modeNow()[0]}・和音：${ROMAN[((snd.degree % 7) + 7) % 7]}）。`)
         : `ベルだけを鳴らしています（いまの旋法：${modeNow()[0]}）。`) + (mic.on ? "マイクが鳴らした音も拾うので、ヘッドホンがおすすめです。" : "")
@@ -1826,13 +1832,14 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       snd.beat = beat; snd.grid0 = t;
     } else snd.beat = 0;
     const glass = clamp(1 - m.temp * 2, 0, 1);   // 冷たいほど、1 オクターブ上の澄んだ音を重ねる
-    const spread = (m.temp > 0.5 ? 4 + (m.temp - 0.5) * 12 : 4);   // あたたかいほど、ずれを大きくして柔らかく
+    const spread = (m.temp > 0.5 ? 2 + (m.temp - 0.5) * 6 : 2);   // あたたかいほど、ずれを大きくして柔らかく（うなりが重くならないよう控えめに）
     const pw = timbreOn() ? timbreWave(m.timbre) : null, loud = pw ? lerp(1, 0.65, m.timbre) : 1;   // 倍音の多い音は大きく聞こえるので少し下げる
     tones.forEach((k, j) => {
       const midi = noteOf(mode, snd.degree + k, j === 0 ? -1 : 0);   // 根音だけ 1 オクターブ下
       const peak = (j === 0 ? 0.07 : 0.045) / Math.sqrt(tones.length) * (rv > 0.01 ? 1.25 : 1);   // 刻むと小さく聞こえるので少し上げる
       const wv = pw || (j === 0 ? "sine" : "triangle"), pk0 = peak * loud;
-      const layers = [[wv, 1, -spread, pk0], [wv, 1, spread, pk0]];
+      // 根音は 1 つだけ鳴らす（低い音がうなると重く感じるため）。ほかの音は少しずらして 2 つ重ねる
+      const layers = j === 0 ? [[wv, 1, 0, pk0 * 1.4]] : [[wv, 1, -spread, pk0], [wv, 1, spread, pk0]];
       if (glass > 0.02 && j > 0) layers.push(["sine", 2, 0, peak * 0.6 * glass]);
       notes.forEach(([st, L]) => {
         const ts = t + st, a = Math.min(att, L * 0.5);
@@ -1888,7 +1895,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (!ac || ac.state !== "running") return;
     const t = ac.currentTime, m = mood();
     // 音の言葉が書かれているときだけ聞こえる（書いたり消したりすると、ゆっくり現れて消える）
-    snd.out.gain.setTargetAtTime(0.9 * layer.snd, t, 0.3);
+    snd.out.gain.setTargetAtTime(0.9 * layer.snd * (hushing() ? 0 : 1), t, hushing() ? 2.5 : 0.3);   // 静かな時間は、残りの響きもゆっくり消す
     // 温度：和音の音色。冷たいほど高い音まで通し、あたたかいほどこもらせる
     snd.padFilter.frequency.setTargetAtTime(lerp(500, 3200, m.inten) * (0.8 + 0.4 * m.bright) * lerp(2.8, 0.4, m.temp), t, 0.5);
     // 距離：直接の音と残響の割合、遠いほど高い音が空気で減る
@@ -1902,6 +1909,12 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     snd.lofi.frequency.setTargetAtTime(lerp(18000, 2600, m.nost), t, 0.5);
     snd.hissG.gain.setTargetAtTime(m.nost * 0.012 * layer.snd, t, 0.5);
     if (layer.snd < 0.01) { snd.nextChord = Math.max(snd.nextChord, t + 0.1); snd.nextBell = Math.max(snd.nextBell, t + 0.5); return; }
+    // 静かな時間：和音の区切りで始め、20〜40 秒は新しい音を鳴らさない
+    if (t + 0.1 >= snd.nextChord && t >= snd.nextHush) {
+      snd.hushEnd = t + 20 + Math.random() * 20; snd.nextHush = snd.hushEnd + hushGap();
+      snd.gaps = []; snd.beat = 0;
+    }
+    if (hushing()) { snd.nextChord = Math.max(snd.nextChord, snd.hushEnd); snd.nextBell = Math.max(snd.nextBell, snd.hushEnd + 1); return; }
     const mode = modeNow()[1];
     // ベルの言葉だけを書いたときは、和音は鳴らさずベルだけ
     const padOn = SOUND_KEYS.some((k) => !BELL_KEYS.includes(k) && program[k]);
