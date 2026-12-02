@@ -305,7 +305,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const view = { show: false, cap: false, lite: false, fs: false, linked: false };   // 展示モードの状態
 
   /* ================= Language: vocabulary ================= */
-  const OUT = { "空の色": "sky", "空": "sky", "光": "orb", "粒": "grain", "粒の色": "gcolor", "粒の大きさ": "gsize", "粒の速さ": "gspeed", "にじみ": "bleed", "うねり": "unr", "音の明るさ": "sbright", "音の激しさ": "sintense", "音の温度": "stemp", "音色": "stimbre", "ベル": "sbell", "ベルの高さ": "sbellh", "ベルの音色": "sbellt", "音の距離": "sdist", "音の懐かしさ": "snost", "音の進み": "sprog", "線の色": "color", "色": "color", "速さ": "speed", "軌跡": "trail", "向き": "drift", "方角": "heading", "渦": "swirl", "太さ": "width", "数": "count", "乱れ": "turb" };
+  const OUT = { "空の色": "sky", "空": "sky", "光": "orb", "粒": "grain", "粒の色": "gcolor", "粒の大きさ": "gsize", "粒の速さ": "gspeed", "にじみ": "bleed", "うねり": "unr", "音の明るさ": "sbright", "音の激しさ": "sintense", "音の温度": "stemp", "音色": "stimbre", "間": "srest", "音の間": "srest", "ベル": "sbell", "ベルの高さ": "sbellh", "ベルの音色": "sbellt", "音の距離": "sdist", "音の懐かしさ": "snost", "音の進み": "sprog", "線の色": "color", "色": "color", "速さ": "speed", "軌跡": "trail", "向き": "drift", "方角": "heading", "渦": "swirl", "太さ": "width", "数": "count", "乱れ": "turb" };
   const OUT_INFO = {
     sky:   { name: "空",     def: 0.5,  tip: "空の色（0 深夜 / 0.5 正午）" },
     orb:   { name: "光",     def: 0.5,  tip: "太陽・月の位置（0 深夜 / 0.5 正午）" },
@@ -319,6 +319,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     sintense: { name: "音の激しさ", def: 0.3, tip: "鳴る音の激しさ（0 静か 〜 1 激しい）。音の数・和音の変わる速さ・音の強さが変わる" },
     stemp: { name: "音の温度", def: 0.5, tip: "鳴る音の温度（0 冷たい 〜 1 あたたかい）。音色の丸さが変わる" },
     stimbre: { name: "音色", def: 0.3, tip: "鳴る音の種類（0 笛 〜 0.33 木管 〜 0.67 弦 〜 1 金属）。あいだの値で、なめらかに移り変わる" },
+    srest: { name: "間", def: 0, tip: "音の切れ目・休み（0 途切れない 〜 1 よく休む）。和音のあとに静かな間を入れ、ベルはひとかたまりずつ鳴る" },
     sbell: { name: "ベル", def: 0.3, tip: "ときどき鳴るベルの多さ（0 鳴らない 〜 1 細かく続く）。ベルの言葉だけを書くと、和音は鳴らずベルだけが鳴る" },
     sbellh: { name: "ベルの高さ", def: 0.5, tip: "ベルの音域（0 低い 〜 1 高い）" },
     sbellt: { name: "ベルの音色", def: 0.5, tip: "ベルだけの音色（0 笛 〜 0.33 木管 〜 0.67 弦 〜 1 金属）。書かないときは 音色 に合わせる" },
@@ -350,6 +351,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     sintense: ["静か（音がまれで、和音はゆっくり変わる）", "ほどほど", "激しい（音が細かく続き、和音が速く変わり、音色も明るく強い）", "既定 0.3。音を鳴らすには「音を鳴らす」ボタンも押す"],
     stemp: ["冷たい（澄んだガラスや鐘のような音）", "中くらい", "あたたかい（丸くこもった、柔らかい音）", ""],
     stimbre: ["笛のように柔らかい", "木管と弦のあいだ（0.33 木管・0.67 弦）", "金属のようにきらめく", "書かないときは、いままでの音（温度で丸さが変わる）。和音・ベルが鳴るたびに、その時の音色で鳴る"],
+    srest: ["途切れない（いままでどおり）", "ときどき和音のあとに短い間", "よく休み、長い静けさが入る", "間のあいだはベルも休む。残響だけが残る。別名 音の間"],
     sbell: ["鳴らない", "数秒に一度", "細かく続く", "書かないときは 音の激しさ で多さが決まる。0.02 より小さいと鳴らない"],
     sbellh: ["低い（和音と同じくらいの高さ）", "中くらい（既定）", "高い（2 オクターブ上あたり）", "和音の音を中心に、近くの音を選ぶ。音程 とつなぐと、声の高さについてくる"],
     sbellt: ["笛のように柔らかい", "木管と弦のあいだ", "金属のようにきらめく", "書かないときは 音色 に合わせる。どちらも書かないときは 音の温度 で丸さが変わる"],
@@ -402,7 +404,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   MODS.forEach((w) => WORD_CAT[w] = "mod");
   Object.keys(COLORS).forEach((w) => WORD_CAT[w] = "col");
   const hsl = (c) => `hsl(${c[0]},${c[1]}%,${c[2]}%)`;
-  const OUT_NAMES = "空・光・粒・粒の色・粒の大きさ・粒の速さ・にじみ・うねり・音の明るさ・音の激しさ・音の温度・音色・ベル・ベルの高さ・ベルの音色・音の距離・音の懐かしさ・音の進み・線の色・速さ・軌跡・向き・方角・渦・太さ・数・乱れ";
+  const OUT_NAMES = "空・光・粒・粒の色・粒の大きさ・粒の速さ・にじみ・うねり・音の明るさ・音の激しさ・音の温度・音色・間・ベル・ベルの高さ・ベルの音色・音の距離・音の懐かしさ・音の進み・線の色・速さ・軌跡・向き・方角・渦・太さ・数・乱れ";
   const IN_NAMES = IN_LIST.join("・");
 
   /* ================= Language: tokenizer & parser ================= */
@@ -1022,7 +1024,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const VOID = [9, 11, 10];   // 何も書かれていないときの色
   const GRAIN_KEYS = ["grain", "gcolor", "gsize", "gspeed"];   // どれか一つでも書くと粒が現れる
   const BELL_KEYS = ["sbell", "sbellh", "sbellt"];   // ベルだけの言葉
-  const SOUND_KEYS = ["sbright", "sintense", "stemp", "stimbre", ...BELL_KEYS, "sdist", "snost", "sprog"];   // どれか一つでも書くと音が鳴る（「音を鳴らす」を押したとき）
+  const SOUND_KEYS = ["sbright", "sintense", "stemp", "stimbre", "srest", ...BELL_KEYS, "sdist", "snost", "sprog"];   // どれか一つでも書くと音が鳴る（「音を鳴らす」を押したとき）
   const FLOW_KEYS = OUT_ORDER.filter((k) => k !== "sky" && k !== "orb" && k !== "bleed" && k !== "unr" && !GRAIN_KEYS.includes(k) && !SOUND_KEYS.includes(k));
   const layerTarget = () => ({ sky: program.sky ? 1 : 0, orb: program.orb ? 1 : 0, grain: GRAIN_KEYS.some((k) => program[k]) ? 1 : 0, bleed: program.bleed ? 1 : 0, unr: program.unr ? 1 : 0, snd: SOUND_KEYS.some((k) => program[k]) ? 1 : 0, flow: FLOW_KEYS.some((k) => program[k]) ? 1 : 0 });
   const layer = { sky: 0, orb: 0, grain: 0, bleed: 0, unr: 0, snd: 0, flow: 0 };
@@ -1659,7 +1661,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   ];
   const ROOT = 50;   // 主音 D3（MIDI 番号）
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  const snd = { on: false, busy: false, ac: null, nextBell: 0, nextChord: 0, degree: 0, chord: [], prog: 0 };
+  const snd = { on: false, busy: false, ac: null, nextBell: 0, nextChord: 0, degree: 0, chord: [], prog: 0, restFrom: 0, restUntil: 0 };
   function setS(text, kind) { const el = $("snd-status"); el.hidden = !text; el.textContent = text || ""; el.className = "wx-status" + (kind ? " " + kind : ""); }
   function sndUI() { const b = $("snd-btn"); b.textContent = snd.on ? "音を止める" : "音を鳴らす"; b.setAttribute("aria-pressed", snd.on ? "true" : "false"); }
   function modeNow() { return MODES[Math.round(clamp(P.sbright, 0, 1) * (MODES.length - 1))]; }
@@ -1707,7 +1709,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       hissF.type = "bandpass"; hissF.frequency.value = 5000; hissF.Q.value = 0.7; hissG.gain.value = 0;
       hiss.connect(hissF); hissF.connect(hissG); hissG.connect(comp); hiss.start();
       Object.assign(snd, { on: true, ac, out, comp, mix, lofi, air, dry, wet, pad, padFilter, bell, wobble, wowG, flG, hissG,
-        nextBell: ac.currentTime + 1, nextChord: ac.currentTime + 0.1, degree: 0, prog: 0, waves: null });   // 波形は AudioContext ごとに作り直す
+        nextBell: ac.currentTime + 1, nextChord: ac.currentTime + 0.1, degree: 0, prog: 0, waves: null, restFrom: 0, restUntil: 0 });   // 波形は AudioContext ごとに作り直す
       try { localStorage.setItem("soyogi-sound", "1"); } catch (e) {}
       if (ac.state === "suspended") {
         // リンクから開いたときなど、ブラウザが自動再生を止めたら、最初のクリックかキーで鳴らし始める
@@ -1722,9 +1724,11 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   function soundMsg() {
     return SOUND_KEYS.some((k) => program[k])
       ? (SOUND_KEYS.some((k) => !BELL_KEYS.includes(k) && program[k])
-        ? `音を鳴らしています（いまの旋法：${modeNow()[0]}・和音：${ROMAN[((snd.degree % 7) + 7) % 7]}）。`
+        ? (snd.ac && snd.ac.currentTime >= snd.restFrom && snd.ac.currentTime < snd.restUntil
+          ? `音を鳴らしています（いまの旋法：${modeNow()[0]}・いまは間）。`
+          : `音を鳴らしています（いまの旋法：${modeNow()[0]}・和音：${ROMAN[((snd.degree % 7) + 7) % 7]}）。`)
         : `ベルだけを鳴らしています（いまの旋法：${modeNow()[0]}）。`) + (mic.on ? "マイクが鳴らした音も拾うので、ヘッドホンがおすすめです。" : "")
-      : "音を鳴らす準備ができました。音の言葉（音の明るさ・音の激しさ・音の温度・音色・ベル・ベルの高さ・ベルの音色・音の距離・音の懐かしさ・音の進み）を書くと鳴り始めます。";
+      : "音を鳴らす準備ができました。音の言葉（音の明るさ・音の激しさ・音の温度・音色・間・ベル・ベルの高さ・ベルの音色・音の距離・音の懐かしさ・音の進み）を書くと鳴り始めます。";
   }
   function stopSound() {
     if (!snd.on) return;
@@ -1799,7 +1803,11 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (m.bright > 0.55 || m.nost > 0.5 || (snd.degree === 4 && m.prog > 0.5)) tones.push(6);   // 明るいとき・懐かしいとき・進みが強い Ⅴ は 7 度を足す（Ⅴ7 は緊張が強い）
     if (m.inten > 0.6) tones.push(8);                     // 激しいときは 9 度も足す
     snd.chord = tones.map((k) => snd.degree + k);
+    // 間：この和音のあとに休むかを決める。休むときは早めに消して、静けさがはっきり聞こえるようにする
+    const rv = program.srest ? clamp(P.srest, 0, 1) : 0;
+    const rest = rv > 0.01 && Math.random() < lerp(0.15, 0.75, rv);
     const att = lerp(3.5, 0.8, m.inten) * (1 + m.dist * 0.6), rel = lerp(5, 1.5, m.inten) * (1 + m.dist * 0.6);
+    const relR = rest ? lerp(rel, Math.min(rel, 0.8), rv) : rel;   // 休む前は、間が深いほど早く消す
     const glass = clamp(1 - m.temp * 2, 0, 1);   // 冷たいほど、1 オクターブ上の澄んだ音を重ねる
     const spread = (m.temp > 0.5 ? 4 + (m.temp - 0.5) * 12 : 4);   // あたたかいほど、ずれを大きくして柔らかく
     const pw = timbreOn() ? timbreWave(m.timbre) : null, loud = pw ? lerp(1, 0.65, m.timbre) : 1;   // 倍音の多い音は大きく聞こえるので少し下げる
@@ -1812,11 +1820,15 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       layers.forEach(([type, mul, det, pk]) => {
         const o = voice(type, mtof(midi) * mul, det), g = snd.ac.createGain();
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pk, t + att);
-        g.gain.setValueAtTime(pk, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + rel);
-        o.connect(g); g.connect(snd.pad); o.start(t); o.stop(t + dur + rel + 0.1);
+        g.gain.setValueAtTime(pk, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + relR);
+        o.connect(g); g.connect(snd.pad); o.start(t); o.stop(t + dur + relR + 0.1);
       });
     });
-    snd.nextChord = t + dur;
+    if (rest) {
+      const len = dur * lerp(0.25, 1, rv) * (0.6 + Math.random() * 0.8);
+      snd.restFrom = t + dur; snd.restUntil = t + dur + relR + len;
+      snd.nextChord = snd.restUntil;
+    } else snd.nextChord = t + dur;
   }
   // ときどき鳴る音：和音の音を中心に、旋法の音から選ぶ
   function playBell(t, mode, m) {
@@ -1851,6 +1863,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     // 次の音までの間：激しいほど短い。少しばらつかせて、規則的に聞こえないように
     const mean = program.sbell ? lerp(12, 0.2, Math.pow(clamp(P.sbell, 0, 1), 1.3)) : lerp(6, 0.18, Math.pow(m.inten, 1.3));   // ベル を書いたら、その値で多さを決める
     snd.nextBell = t + mean * (0.4 + Math.random() * 1.2);
+    // 間：ベルはひとかたまり鳴ったら休む
+    const rv = program.srest ? clamp(P.srest, 0, 1) : 0;
+    if (rv > 0.01 && Math.random() < rv * 0.3) snd.nextBell += lerp(1.5, 8, rv) * (0.5 + Math.random());
   }
   function soundTick() {
     const ac = snd.ac;
@@ -1874,6 +1889,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     // ベルの言葉だけを書いたときは、和音は鳴らさずベルだけ
     const padOn = SOUND_KEYS.some((k) => !BELL_KEYS.includes(k) && program[k]);
     if (t + 0.1 >= snd.nextChord) { if (padOn) playChord(Math.max(t, snd.nextChord), mode, m); else { snd.chord = []; snd.nextChord = t + 0.5; } }
+    // 和音の間のあいだは、ベルも休む
+    if (snd.restUntil > snd.nextBell && snd.nextBell >= snd.restFrom - 0.05) snd.nextBell = snd.restUntil + Math.random() * 1.5;
     if (program.sbell && P.sbell < 0.02) snd.nextBell = Math.max(snd.nextBell, t + 0.3);   // ベル ← 0 は鳴らさない
     else if (t + 0.1 >= snd.nextBell) playBell(Math.max(t, snd.nextBell), mode, m);
   }
