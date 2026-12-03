@@ -1238,7 +1238,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     else c = rampColor([COLORS["青"], COLORS["白"]], 0.5 + 0.5 * noise(tSec * 0.01, 2.2, 8.4));
     // 縞：明るさを少しずつ揺らす（地層が強いほど大きく、速く）
     const wob = noise(tSec * (0.05 + 0.25 * st), 6.6, 1.9) + 0.4 * noise(tSec * 0.6, 3.3, 9.9);
-    return [c[0], c[1], clamp(c[2] + wob * (6 + 28 * st), 4, 96)];
+    return [c[0], c[1] * 0.7, clamp(c[2] + wob * (6 + 28 * st), 4, 96)];   // 彩度は少し落とし、砂らしい落ち着いた色に
   }
   function sandStep(dtf, sk, fadeA) {
     if (layer.sand < 0.005) { sandCv = null; sh = null; return; }   // 砂の言葉を消したら、積もった砂も消える
@@ -1259,20 +1259,29 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       sx = clamp(sx, W * 0.04, W * 0.96);
       const sig = Math.min(W * 0.17, lane * 0.32) * (0.75 + 0.6 * noise(tSec * 0.01, 7.7 + k, 5.5) ** 2), b0 = Math.max(0, Math.floor((sx - 3.5 * sig) / sandBin)), b1 = Math.min(sh.length - 1, Math.ceil((sx + 3.5 * sig) / sandBin));
       const norm = 1 / (sig * Math.sqrt(2 * Math.PI));   // 丸くなだらかな丘
-      sctx.fillStyle = cs; sctx.beginPath();
-      sctx.moveTo(b0 * sandBin, H - sh[b0]);
-      const olds = [];
-      for (let b = b0; b <= b1; b++) {
-        const x = b * sandBin, d = (x - sx) / sig;
-        olds.push(sh[b]); sh[b] += rate * wgt * norm * Math.exp(-0.5 * d * d);
-        sctx.lineTo(x, H - sh[b]);
+      // 崩れて広がる分まで含めた範囲で、積もる前の高さを控えておく
+      const M = Math.ceil(W * 0.12 / sandBin), e0 = Math.max(0, b0 - M), e1 = Math.min(sh.length - 1, b1 + M);
+      const olds = sh.slice(e0, e1 + 1);
+      for (let b = b0; b <= b1; b++) { const d = (b * sandBin - sx) / sig; sh[b] += rate * wgt * norm * Math.exp(-0.5 * d * d); }
+      // 斜面が急すぎるところは、砂がとなりへ崩れ落ちる（安息角）。尖った塔にならず、すそが広がる
+      const maxStep = 0.4 * sandBin;
+      for (let pass = 0, np = sandWarm > 0 ? 60 : 6; pass < np; pass++) {   // はじめに素早く積もらせるときは、崩れも多く
+        for (let b = e0; b < e1; b++) {
+          const dh = sh[b] - sh[b + 1];
+          // 動かせるのは、このコマに積もった分だけ（描いた層を消さないように）
+          if (dh > maxStep) { const m = Math.min((dh - maxStep) / 2, sh[b] - olds[b - e0]); if (m > 0) { sh[b] -= m; sh[b + 1] += m; } }
+          else if (-dh > maxStep) { const m = Math.min((-dh - maxStep) / 2, sh[b + 1] - olds[b + 1 - e0]); if (m > 0) { sh[b + 1] -= m; sh[b] += m; } }
+        }
       }
-      for (let b = b1; b >= b0; b--) sctx.lineTo(b * sandBin, H - olds[b - b0] + 0.6);   // 少し重ねて、すき間を作らない
+      sctx.fillStyle = cs; sctx.beginPath();
+      sctx.moveTo(e0 * sandBin, H - sh[e0]);
+      for (let b = e0; b <= e1; b++) sctx.lineTo(b * sandBin, H - sh[b]);
+      for (let b = e1; b >= e0; b--) sctx.lineTo(b * sandBin, H - olds[b - e0] + 0.6);   // 少し重ねて、すき間を作らない
       sctx.closePath(); sctx.fill();
     }
     // たまりすぎたら、下から抜ける
     let mx = 0; for (let b = 0; b < sh.length; b++) if (sh[b] > mx) mx = sh[b];
-    const lim = H * 0.42;
+    const lim = H * 0.8;   // 画面の高さの 5〜6 割を超えると抜け始め、6 割ほどでつり合う
     if (mx > lim * 0.7) {
       sandDrain += ((mx - lim * 0.7) / (lim * 0.3)) * (rate * Math.max(1, nStream) / W) * 1.6 + 0.004 * dtf;
       const dpx = Math.floor(sandDrain * sandDpr);
