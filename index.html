@@ -212,6 +212,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         <button class="btn" type="button" data-preset="morning">朝の窓辺</button>
         <button class="btn" type="button" data-preset="voice">声で描く</button>
         <button class="btn" type="button" data-preset="color">色を聴く</button>
+        <button class="btn" type="button" data-preset="hills">丘の一日</button>
         <button class="btn" type="button" id="btn-copy">コピー</button>
       </div>
       <div class="vocab" id="vocab">
@@ -754,6 +755,23 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 音の温度     ← 青み なじむ 反転           # 青は冷たく
 音の明るさ   ← 緑み なじむ ゆっくり 4     # 緑は明るく
 音の距離     ← 0.5
+`,
+    hills: `# 丘の一日：時刻で空が移り、気温で畑の色が変わる（美瑛の丘のように）
+空       ← 時刻
+光       ← 時刻
+山       ← 0.15                      # なだらかな丘
+山の色   ← 気温   緑 … 金             # 涼しいと緑、暑いと実りの色
+地層     ← 0.55                      # 畑のパッチワーク
+地平線   ← 0.45
+砂       ← 風 + 0.2                  # 風があるほど、手前の丘が形を変える
+砂の山   ← 0.4
+砂の色   ← ゆらぎ   茶 … 金
+粒       ← 風 × 0.4                  # 風に舞う花粉
+粒の色   ← 0.9   金 … 白
+音の明るさ   ← 0.7
+音の激しさ   ← 風 × 0.4
+音の距離     ← 0.7
+静かな時間   ← 0.4
 `
   };
   function setText(t) { src.value = t; compile(t); paint(); try { localStorage.setItem("soyogi-draft", t); } catch (e) {} sendLive(); }
