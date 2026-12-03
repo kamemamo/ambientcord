@@ -305,7 +305,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const view = { show: false, cap: false, lite: false, fs: false, linked: false };   // 展示モードの状態
 
   /* ================= Language: vocabulary ================= */
-  const OUT = { "空の色": "sky", "空": "sky", "光": "orb", "粒": "grain", "粒の色": "gcolor", "粒の大きさ": "gsize", "粒の速さ": "gspeed", "にじみ": "bleed", "うねり": "unr", "音の明るさ": "sbright", "音の激しさ": "sintense", "音の温度": "stemp", "音色": "stimbre", "間": "srest", "音の間": "srest", "静かな時間": "squiet", "ベル": "sbell", "ベルの高さ": "sbellh", "ベルの音色": "sbellt", "音の距離": "sdist", "音の懐かしさ": "snost", "音の進み": "sprog", "線の色": "color", "色": "color", "速さ": "speed", "軌跡": "trail", "向き": "drift", "方角": "heading", "渦": "swirl", "太さ": "width", "数": "count", "乱れ": "turb" };
+  const OUT = { "空の色": "sky", "空": "sky", "光": "orb", "粒": "grain", "粒の色": "gcolor", "粒の大きさ": "gsize", "粒の速さ": "gspeed", "にじみ": "bleed", "うねり": "unr", "山": "mount", "山の色": "mcolor", "地層": "strata", "地平線": "horizon", "砂": "sand", "砂の色": "scolor", "音の明るさ": "sbright", "音の激しさ": "sintense", "音の温度": "stemp", "音色": "stimbre", "間": "srest", "音の間": "srest", "静かな時間": "squiet", "ベル": "sbell", "ベルの高さ": "sbellh", "ベルの音色": "sbellt", "音の距離": "sdist", "音の懐かしさ": "snost", "音の進み": "sprog", "線の色": "color", "色": "color", "速さ": "speed", "軌跡": "trail", "向き": "drift", "方角": "heading", "渦": "swirl", "太さ": "width", "数": "count", "乱れ": "turb" };
   const OUT_INFO = {
     sky:   { name: "空",     def: 0.5,  tip: "空の色（0 深夜 / 0.5 正午）" },
     orb:   { name: "光",     def: 0.5,  tip: "太陽・月の位置（0 深夜 / 0.5 正午）" },
@@ -315,6 +315,12 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     gspeed: { name: "粒の速さ", def: 0.15, tip: "粒の漂う速さ" },
     bleed: { name: "にじみ", def: 0.5,  tip: "線や粒のまわりのにじみ" },
     unr:   { name: "うねり", def: 0.5,  tip: "流れのねじれ・ゆっくりした変化・ときどき来る大きな渦" },
+    mount: { name: "山", def: 0.5, tip: "遠くに重なる山並みの高さとけわしさ（0 平ら 〜 1 高くけわしい）" },
+    mcolor: { name: "山の色", def: 0.5, tip: "山並みの色。色のつながりの中の位置。遠い山ほど空の色に溶ける" },
+    strata: { name: "地層", def: 0.4, tip: "山と砂の縞（0 縞なし 〜 1 細かくくっきり）" },
+    horizon: { name: "地平線", def: 0.3, tip: "山並みのふもとの高さ（0 画面の下のほう 〜 1 画面の上のほう）" },
+    sand: { name: "砂", def: 0.4, tip: "手前の砂の丘が形を変える速さ（0 止まる 〜 1 よく変わる）。砂は少しずつ積もり、下から抜けていく" },
+    scolor: { name: "砂の色", def: 0.5, tip: "いま積もる砂の色。色が変わると、砂の丘に縞が残る" },
     sbright: { name: "音の明るさ", def: 0.5, tip: "鳴る音の明るさ（0 暗い 〜 1 明るい）。和音と音階が変わる" },
     sintense: { name: "音の激しさ", def: 0.3, tip: "鳴る音の激しさ（0 静か 〜 1 激しい）。音の数・和音の変わる速さ・音の強さが変わる" },
     stemp: { name: "音の温度", def: 0.5, tip: "鳴る音の温度（0 冷たい 〜 1 あたたかい）。音色の丸さが変わる" },
@@ -360,6 +366,12 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     sdist: ["近い（響きが少なく、すぐそばで左右に広がる）", "少し離れている", "遠い（響きに包まれ、高い音が減り、中央に寄る）", "既定 0.4"],
     sprog: ["漂う（次の和音はランダム）", "ときどき流れが生まれる", "Ⅱ → Ⅴ → Ⅰ のように、緊張から落ち着きへ向かう", "既定 0。音の懐かしさ が 0.5 より上のときは Ⅰ–Ⅵ–Ⅳ–Ⅴ が優先"],
     snost: ["いまの音", "少し古びた音", "とても懐かしい（テープの揺れ・こもり・かすかなノイズ）", "0.5 より上で、和音が I–vi–IV–V と決まった順に進む"],
+    mount: ["平ら（地平線だけ）", "なだらかな山並み", "高くけわしい峰", "山の言葉（山・山の色・地層・地平線）を一つでも書くと山並みが現れる"],
+    mcolor: ["つながりの最初の色", "つながりの真ん中", "つながりの最後の色", "書かないときは、空の色を暗くしたシルエット。つながりを書かないときは 藍 … 砂色"],
+    strata: ["縞なし", "ほどほどの縞", "細かく、くっきりした縞", "書かないときは、山は縞なし、砂はほどほどの縞"],
+    horizon: ["画面の下のほう", "真ん中より少し下", "画面の上のほう", "既定 0.3"],
+    sand: ["止まる（いまの形のまま）", "ゆっくり形を変える", "よく形を変え、縞がどんどん重なる", "砂の言葉（砂・砂の色）を一つでも書くと現れる。風向 と 向き で積もる場所がずれる"],
+    scolor: ["つながりの最初の色", "つながりの真ん中", "つながりの最後の色", "書かないときは 山の色 か、青 … 白 のあいだでゆっくり変わる"],
     unr:   ["うねりなし", "ときどき大きな渦が来る", "よく渦が来て、模様も大きくねじれる", "線や粒がないと見えない。書かなければ流れは書いたとおりにだけ動く"],
     color: ["つながりの最初の色", "つながりの真ん中", "つながりの最後の色", "書かないときのつながりは 青 … 橙"],
     speed: ["ゆっくり", "ふつう", "速い", ""],
@@ -397,7 +409,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const COLORS = {
     "青": [210, 65, 50], "水色": [190, 65, 62], "藍": [228, 55, 38], "緑": [140, 45, 45], "黄": [50, 85, 55],
     "金": [42, 70, 50], "橙": [25, 85, 55], "赤": [2, 70, 50], "桃": [335, 65, 70], "紫": [275, 45, 52],
-    "茶": [25, 45, 35], "白": [0, 0, 95], "灰": [0, 0, 55], "黒": [0, 0, 12]
+    "茶": [25, 45, 35], "砂色": [38, 32, 70], "白": [0, 0, 95], "灰": [0, 0, 55], "黒": [0, 0, 12]
   };
   const ALL_WORDS = [...Object.keys(OUT), ...Object.keys(IN), ...MODS, ...Object.keys(COLORS)].sort((a, b) => b.length - a.length);
   const WORD_CAT = {};
@@ -406,7 +418,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   MODS.forEach((w) => WORD_CAT[w] = "mod");
   Object.keys(COLORS).forEach((w) => WORD_CAT[w] = "col");
   const hsl = (c) => `hsl(${c[0]},${c[1]}%,${c[2]}%)`;
-  const OUT_NAMES = "空・光・粒・粒の色・粒の大きさ・粒の速さ・にじみ・うねり・音の明るさ・音の激しさ・音の温度・音色・間・静かな時間・ベル・ベルの高さ・ベルの音色・音の距離・音の懐かしさ・音の進み・線の色・速さ・軌跡・向き・方角・渦・太さ・数・乱れ";
+  const OUT_NAMES = "空・光・粒・粒の色・粒の大きさ・粒の速さ・にじみ・うねり・山・山の色・地層・地平線・砂・砂の色・音の明るさ・音の激しさ・音の温度・音色・間・静かな時間・ベル・ベルの高さ・ベルの音色・音の距離・音の懐かしさ・音の進み・線の色・速さ・軌跡・向き・方角・渦・太さ・数・乱れ";
   const IN_NAMES = IN_LIST.join("・");
 
   /* ================= Language: tokenizer & parser ================= */
@@ -505,7 +517,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
             ramp.push(c.w); i++;
           }
           if (ramp.length < 2) throw new Error(`色は ${tk.w} … 橙 のように二つ以上つなげます`);
-          if (out !== "color" && out !== "gcolor") b.warns.push("色のつながりは 線の色 と 粒の色 のときだけ効きます");
+          if (!["color", "gcolor", "mcolor", "scolor"].includes(out)) b.warns.push("色のつながりは 線の色・粒の色・山の色・砂の色 のときだけ効きます");
           b.ramp = ramp.map((w) => COLORS[w]);
         } else if (tk.k === "num") {
           throw new Error(`数値 ${tk.v} の前に × か + を置いてください`);
@@ -1027,9 +1039,11 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const GRAIN_KEYS = ["grain", "gcolor", "gsize", "gspeed"];   // どれか一つでも書くと粒が現れる
   const BELL_KEYS = ["sbell", "sbellh", "sbellt"];   // ベルだけの言葉
   const SOUND_KEYS = ["sbright", "sintense", "stemp", "stimbre", "srest", "squiet", ...BELL_KEYS, "sdist", "snost", "sprog"];   // どれか一つでも書くと音が鳴る（「音を鳴らす」を押したとき）
-  const FLOW_KEYS = OUT_ORDER.filter((k) => k !== "sky" && k !== "orb" && k !== "bleed" && k !== "unr" && !GRAIN_KEYS.includes(k) && !SOUND_KEYS.includes(k));
-  const layerTarget = () => ({ sky: program.sky ? 1 : 0, orb: program.orb ? 1 : 0, grain: GRAIN_KEYS.some((k) => program[k]) ? 1 : 0, bleed: program.bleed ? 1 : 0, unr: program.unr ? 1 : 0, snd: SOUND_KEYS.some((k) => program[k]) ? 1 : 0, flow: FLOW_KEYS.some((k) => program[k]) ? 1 : 0 });
-  const layer = { sky: 0, orb: 0, grain: 0, bleed: 0, unr: 0, snd: 0, flow: 0 };
+  const LAND_KEYS = ["mount", "mcolor", "strata", "horizon"];   // どれか一つでも書くと山並みが現れる
+  const SAND_KEYS = ["sand", "scolor"];                          // どれか一つでも書くと砂が落ちて積もる
+  const FLOW_KEYS = OUT_ORDER.filter((k) => k !== "sky" && k !== "orb" && k !== "bleed" && k !== "unr" && !GRAIN_KEYS.includes(k) && !SOUND_KEYS.includes(k) && !LAND_KEYS.includes(k) && !SAND_KEYS.includes(k));
+  const layerTarget = () => ({ land: LAND_KEYS.some((k) => program[k]) ? 1 : 0, sand: SAND_KEYS.some((k) => program[k]) ? 1 : 0, sky: program.sky ? 1 : 0, orb: program.orb ? 1 : 0, grain: GRAIN_KEYS.some((k) => program[k]) ? 1 : 0, bleed: program.bleed ? 1 : 0, unr: program.unr ? 1 : 0, snd: SOUND_KEYS.some((k) => program[k]) ? 1 : 0, flow: FLOW_KEYS.some((k) => program[k]) ? 1 : 0 });
+  const layer = { land: 0, sand: 0, sky: 0, orb: 0, grain: 0, bleed: 0, unr: 0, snd: 0, flow: 0 };
 
   const stage = $("stage"), cv = $("cv"), ctx = cv.getContext("2d");
   let W = 1, H = 1, N = 0, px, py, life, spd, tz = Math.random() * 100, windOff = 0, tSec = 0;
@@ -1085,6 +1099,141 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ctx.fillRect(x - r * 2.6, y - r * 2.6, r * 5.2, r * 5.2); ctx.globalAlpha = 1;
   }
 
+  /* ---- 景色：山並み・地平線・地層 ----
+     遠い山ほど空の色に溶ける（空気遠近）。山の形は数十分かけてゆっくり変わる。
+     ほかの絵と同じく、毎フレーム薄く塗り重ねるので、線や粒の跡は山の色に溶けていく。 */
+  const LAND_RAMP = [COLORS["藍"], COLORS["砂色"]];
+  const rgb255 = (c) => hslToRgb(c).map((v) => v * 255);
+  const hash1 = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
+  function ridgeY(x, i, mt, amp, yb) {   // i 番目の山並みの、x での高さ（画面の y）
+    const f = (1.3 + i * 0.8 + mt * 1.6) / Math.max(W, 1), z = tSec * 0.0025 + i * 7.1;
+    const n1 = noise(x * f + i * 17.3, i * 3.7 + 0.5, z), n2 = noise(x * f * 2.7 + 40, i * 5.3 + 0.2, z * 1.3);
+    const smooth = 0.5 + 0.5 * (0.75 * n1 + 0.25 * n2);
+    const ridged = 1 - Math.abs(n1 * 1.25 + n2 * 0.3);   // 尖った峰
+    return yb - amp * clamp(lerp(smooth, ridged, 0.3 + 0.6 * mt), 0, 1.2);
+  }
+  function landBase() { return H * (1 - lerp(0.1, 0.62, program.horizon ? P.horizon : OUT_INFO.horizon.def)); }
+  // 山並みは別の画面（landCv）に描き、それを一度だけ薄く重ねる。
+  // 縞を何枚も直接塗り重ねると、そこだけ線や粒の跡がすぐ消えてしまうため。形はゆっくりなので、描き直しは数コマに一度
+  let landCv = null, lctx = null, landN = 0;
+  function drawLand(sk, a) {
+    const dpr = view.lite ? 0.5 : 1;
+    if (!landCv || landCv.width !== Math.round(W * dpr) || landCv.height !== Math.round(H * dpr)) {
+      landCv = document.createElement("canvas"); landCv.width = Math.round(W * dpr); landCv.height = Math.round(H * dpr);
+      lctx = landCv.getContext("2d"); landN = 0;
+    }
+    if (landN-- <= 0) {
+      landN = view.lite ? 20 : 8;
+      lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, landCv.width, landCv.height);
+      lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderLand(lctx, sk);
+    }
+    ctx.globalAlpha = clamp(a, 0, 1);
+    ctx.drawImage(landCv, 0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+  function renderLand(ctx, sk) {
+    const mt = program.mount ? P.mount : OUT_INFO.mount.def;
+    const st = program.strata ? P.strata : 0;
+    const yb0 = landBase(), haze = mixc(sk.top, sk.bot, 0.85);
+    const col = program.mcolor ? rgb255(rampColor(program.mcolor.ramp || LAND_RAMP, P.mcolor)) : mixc(sk.bot, [8, 10, 18], 0.78);
+    const n = 4, stepX = view.lite ? 12 : 6;
+    for (let i = 0; i < n; i++) {
+      const depth = (i + 1) / n;                                   // 0.25（遠い）〜 1（近い）
+      const c = mixc(haze, col, 0.22 + 0.78 * Math.pow(depth, 1.3));
+      const amp = H * lerp(0.0, 0.4, mt) * (1.2 - 0.45 * depth) + H * 0.008;
+      const yb = yb0 + (H - yb0) * 0.12 * i;                        // 近い山ほど、ふもとが下
+      const ys = [];
+      for (let x = -stepX; x <= W + stepX; x += stepX) ys.push(ridgeY(x, i, mt, amp, yb));
+      const fillBelow = (off) => {
+        ctx.beginPath(); ctx.moveTo(-stepX, H + 2);
+        for (let k = 0; k < ys.length; k++) { const x = -stepX + k * stepX; ctx.lineTo(x, ys[k] + off(x, k)); }
+        ctx.lineTo(W + stepX, H + 2); ctx.closePath(); ctx.fill();
+      };
+      ctx.fillStyle = rgb(c); fillBelow(() => 0);
+      // 地層：稜線に沿った縞を、上から順に塗り重ねる
+      if (st > 0.01) {
+        const bandH = H * lerp(0.05, 0.012, st), m = Math.min(30, Math.ceil((H - yb + amp) / bandH));
+        const contrast = (0.1 + 0.32 * st) * (0.35 + 0.65 * depth);
+        for (let j = 1; j <= m; j++) {
+          const v = (hash1(j, i) - 0.5) * 2 * contrast;
+          ctx.fillStyle = rgb(v > 0 ? mixc(c, [255, 255, 255], v) : mixc(c, [0, 0, 0], -v));
+          const f2 = 1.7 / Math.max(W, 1);
+          fillBelow((x) => j * bandH * (1 + 0.45 * noise(x * f2 + j * 3.1, i * 9.1 + j * 0.7, tSec * 0.002)));
+        }
+      }
+    }
+  }
+
+  /* ---- 砂：手前の砂の丘が、いつのまにか少しずつ形を変える ----
+     見えない砂が、ゆっくりさまよう何か所かに薄く降り積もり、丘がふくらんだり位置を変えたりする。
+     積もった砂は別の画面（sandCv）に描きためる。そのときの砂の色が縞として残る。
+     たまりすぎると、下から少しずつ抜けていく（終わらない）。 */
+  let sandCv = null, sctx = null, sandTmp = null, sh = null, sandBin = 3, sandDrain = 0, sandDpr = 1, sandWarm = 0;
+  function sandReset() {
+    sandDpr = view.lite ? 0.75 : Math.min(2, window.devicePixelRatio || 1);
+    sandCv = document.createElement("canvas"); sandCv.width = Math.round(W * sandDpr); sandCv.height = Math.round(H * sandDpr);
+    sctx = sandCv.getContext("2d"); sctx.setTransform(sandDpr, 0, 0, sandDpr, 0, 0);
+    sandTmp = null; sh = new Float32Array(Math.ceil(W / sandBin) + 2); sandDrain = 0; sandWarm = 60;   // 最初の数十コマは速く積もらせ、はじめから丘があるようにする
+  }
+  function sandColor(sk) {
+    const st = program.strata ? P.strata : OUT_INFO.strata.def;
+    let c;
+    if (program.scolor) c = rampColor(program.scolor.ramp || [COLORS["青"], COLORS["白"]], P.scolor);
+    else if (program.mcolor) c = rampColor(program.mcolor.ramp || LAND_RAMP, P.mcolor);
+    else c = rampColor([COLORS["青"], COLORS["白"]], 0.5 + 0.5 * noise(tSec * 0.01, 2.2, 8.4));
+    // 縞：明るさを少しずつ揺らす（地層が強いほど大きく、速く）
+    const wob = noise(tSec * (0.05 + 0.25 * st), 6.6, 1.9) + 0.4 * noise(tSec * 0.6, 3.3, 9.9);
+    return [c[0], c[1], clamp(c[2] + wob * (6 + 28 * st), 4, 96)];
+  }
+  function sandStep(dtf, sk, fadeA) {
+    if (layer.sand < 0.005) { sandCv = null; sh = null; return; }   // 砂の言葉を消したら、積もった砂も消える
+    if (!sh || !sandCv || sandCv.width !== Math.round(W * sandDpr)) sandReset();
+    const amt = program.sand ? P.sand : OUT_INFO.sand.def;
+    const toRad = (P.heading * 360 + 180) * Math.PI / 180;
+    const nStream = amt > 0.02 || sandWarm > 0 ? 3 : 0;   // 砂 ← 0 でも、はじめの丘だけは作る
+    const c = sandColor(sk), cs = `hsl(${c[0].toFixed(1)},${c[1].toFixed(0)}%,${c[2].toFixed(0)}%)`;
+    const rate = Math.pow(sandWarm > 0 ? Math.max(amt, 0.4) : amt, 1.2) * W * H * 2.2e-5 * dtf / Math.max(1, nStream) * (sandWarm > 0 ? 70 : 1);
+    if (sandWarm > 0) sandWarm--;
+    for (let k = 0; k < nStream; k++) {
+      // 積もる場所：それぞれゆっくりさまよい、風でずれる。強さもゆっくり変わるので、育つ丘が入れ替わる
+      const wgt = Math.pow(0.5 + 0.5 * noise(tSec * 0.01, 11.1 + k * 4.3, 2.9), 2) * 2;
+      let sx = W * (0.5 + 0.55 * noise(tSec * 0.008, 3.3 + k * 5.1, 0.7 + k)) + W * 0.18 * P.drift * Math.sin(toRad);
+      sx = clamp(sx, W * 0.04, W * 0.96);
+      const sig = W * (0.06 + 0.06 * noise(tSec * 0.01, 7.7 + k, 5.5) ** 2), b0 = Math.max(0, Math.floor((sx - 5 * sig) / sandBin)), b1 = Math.min(sh.length - 1, Math.ceil((sx + 5 * sig) / sandBin));
+      const norm = 1 / (2 * sig);   // 尖った山（安息角のように、まっすぐな斜面）
+      sctx.fillStyle = cs; sctx.beginPath();
+      sctx.moveTo(b0 * sandBin, H - sh[b0]);
+      const olds = [];
+      for (let b = b0; b <= b1; b++) {
+        const x = b * sandBin, d = (x - sx) / sig;
+        olds.push(sh[b]); sh[b] += rate * wgt * norm * Math.exp(-Math.abs(d));
+        sctx.lineTo(x, H - sh[b]);
+      }
+      for (let b = b1; b >= b0; b--) sctx.lineTo(b * sandBin, H - olds[b - b0] + 0.6);   // 少し重ねて、すき間を作らない
+      sctx.closePath(); sctx.fill();
+    }
+    // たまりすぎたら、下から抜ける
+    let mx = 0; for (let b = 0; b < sh.length; b++) if (sh[b] > mx) mx = sh[b];
+    const lim = H * 0.42;
+    if (mx > lim * 0.7) {
+      sandDrain += ((mx - lim * 0.7) / (lim * 0.3)) * (rate * Math.max(1, nStream) / W) * 1.6 + 0.004 * dtf;
+      const dpx = Math.floor(sandDrain * sandDpr);
+      if (dpx >= 1) {
+        if (!sandTmp) { sandTmp = document.createElement("canvas"); }
+        sandTmp.width = sandCv.width; sandTmp.height = sandCv.height;
+        sandTmp.getContext("2d").drawImage(sandCv, 0, 0);
+        sctx.save(); sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.clearRect(0, 0, sandCv.width, sandCv.height); sctx.drawImage(sandTmp, 0, dpx); sctx.restore();
+        const dy = dpx / sandDpr; sandDrain -= dy;
+        for (let b = 0; b < sh.length; b++) sh[b] = Math.max(0, sh[b] - dy);
+      }
+    }
+    // 積もった砂を本体の画面に重ねる
+    ctx.globalAlpha = clamp(Math.max(fadeA * 2.5, 0.05) * layer.sand, 0, 1);
+    ctx.drawImage(sandCv, 0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+
   // 書かれたものだけが現れる：空 を書けば空と太陽・月が、線の言葉を書けば流れが現れる。
   // 何も書かれていなければ「無」の色だけになる。消したものはゆっくり無に溶ける。
   function bgNow() {
@@ -1098,6 +1247,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     const fadeA = clamp((0.012 + 0.07 * (1 - P.trail) + 0.2 * (1 - layer.flow)) * dtf, 0, 0.3);
     paintSky(sk, fadeA);
     if (layer.orb > 0.01) drawOrb(P.orb * 24, fadeA * layer.orb);
+    if (layer.land > 0.01) drawLand(sk, fadeA * layer.land);
+    sandStep(dtf, sk, fadeA);
     if (layer.flow < 0.005 && layer.grain < 0.005) return;
 
     /* ---- 流れの場：線と粒が同じ流れに乗る ---- */
@@ -1289,6 +1440,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     layer.bleed += (lt.bleed - layer.bleed) * le;
     layer.unr += (lt.unr - layer.unr) * le;
     layer.snd += (lt.snd - layer.snd) * le;
+    layer.land += (lt.land - layer.land) * le;
+    layer.sand += (lt.sand - layer.sand) * le;
     if (snd.on) soundTick();
     if (N > 0) step(dtf);
     if ((meterN = (meterN + 1) % 2) === 0) meterTick();   // 2 フレームに 1 回
