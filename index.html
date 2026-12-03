@@ -315,9 +315,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     gspeed: { name: "粒の速さ", def: 0.15, tip: "粒の漂う速さ" },
     bleed: { name: "にじみ", def: 0.5,  tip: "線や粒のまわりのにじみ" },
     unr:   { name: "うねり", def: 0.5,  tip: "流れのねじれ・ゆっくりした変化・ときどき来る大きな渦" },
-    mount: { name: "山", def: 0.5, tip: "遠くに重なる山並みの高さとけわしさ（0 平ら 〜 1 高くけわしい）" },
+    mount: { name: "山", def: 0.3, tip: "重なる丘・山並みの高さとけわしさ（0 なだらかな丘 〜 1 高くけわしい山）" },
     mcolor: { name: "山の色", def: 0.5, tip: "山並みの色。色のつながりの中の位置。遠い山ほど空の色に溶ける" },
-    strata: { name: "地層", def: 0.4, tip: "山と砂の縞（0 縞なし 〜 1 細かくくっきり）" },
+    strata: { name: "地層", def: 0.4, tip: "丘・山の縞と区画、砂の縞（0 なし 〜 1 細かくくっきり）。丘では畑のパッチワークのようになる" },
     horizon: { name: "地平線", def: 0.3, tip: "山並みのふもとの高さ（0 画面の下のほう 〜 1 画面の上のほう）" },
     sand: { name: "砂", def: 0.4, tip: "手前の砂の丘が形を変える速さ（0 止まる 〜 1 よく変わる）。砂は少しずつ積もり、下から抜けていく" },
     scolor: { name: "砂の色", def: 0.5, tip: "いま積もる砂の色。色が変わると、砂の丘に縞が残る" },
@@ -366,9 +366,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     sdist: ["近い（響きが少なく、すぐそばで左右に広がる）", "少し離れている", "遠い（響きに包まれ、高い音が減り、中央に寄る）", "既定 0.4"],
     sprog: ["漂う（次の和音はランダム）", "ときどき流れが生まれる", "Ⅱ → Ⅴ → Ⅰ のように、緊張から落ち着きへ向かう", "既定 0。音の懐かしさ が 0.5 より上のときは Ⅰ–Ⅵ–Ⅳ–Ⅴ が優先"],
     snost: ["いまの音", "少し古びた音", "とても懐かしい（テープの揺れ・こもり・かすかなノイズ）", "0.5 より上で、和音が I–vi–IV–V と決まった順に進む"],
-    mount: ["平ら（地平線だけ）", "なだらかな山並み", "高くけわしい峰", "山の言葉（山・山の色・地層・地平線）を一つでも書くと山並みが現れる"],
+    mount: ["低くなだらかな丘（美瑛の丘のよう）", "ゆるやかな山並み", "高くけわしい峰", "山の言葉（山・山の色・地層・地平線）を一つでも書くと山並みが現れる"],
     mcolor: ["つながりの最初の色", "つながりの真ん中", "つながりの最後の色", "書かないときは、空の色を暗くしたシルエット。つながりを書かないときは 藍 … 砂色"],
-    strata: ["縞なし", "ほどほどの縞", "細かく、くっきりした縞", "書かないときは、山は縞なし、砂はほどほどの縞"],
+    strata: ["縞なし", "大きな区画の畑・ほどほどの縞", "細かな区画・くっきりした縞", "書かないときは、山は縞なし、砂はほどほどの縞"],
     horizon: ["画面の下のほう", "真ん中より少し下", "画面の上のほう", "既定 0.3"],
     sand: ["止まる（いまの形のまま）", "ゆっくり形を変える", "よく形を変え、縞がどんどん重なる", "砂の言葉（砂・砂の色）を一つでも書くと現れる。風向 と 向き で積もる場所がずれる"],
     scolor: ["つながりの最初の色", "つながりの真ん中", "つながりの最後の色", "書かないときは 山の色 か、青 … 白 のあいだでゆっくり変わる"],
@@ -1105,12 +1105,14 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const LAND_RAMP = [COLORS["藍"], COLORS["砂色"]];
   const rgb255 = (c) => hslToRgb(c).map((v) => v * 255);
   const hash1 = (a, b) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); };
-  function ridgeY(x, i, mt, amp, yb) {   // i 番目の山並みの、x での高さ（画面の y）
-    const f = (1.3 + i * 0.8 + mt * 1.6) / Math.max(W, 1), z = tSec * 0.0025 + i * 7.1;
-    const n1 = noise(x * f + i * 17.3, i * 3.7 + 0.5, z), n2 = noise(x * f * 2.7 + 40, i * 5.3 + 0.2, z * 1.3);
-    const smooth = 0.5 + 0.5 * (0.75 * n1 + 0.25 * n2);
-    const ridged = 1 - Math.abs(n1 * 1.25 + n2 * 0.3);   // 尖った峰
-    return yb - amp * clamp(lerp(smooth, ridged, 0.3 + 0.6 * mt), 0, 1.2);
+  function ridgeY(x, i, mt, amp, yb) {   // i 番目の丘・山並みの、x での高さ（画面の y）
+    // 山 が小さいほど、ゆるやかに波打つ丘（美瑛の丘のよう）。大きいほど細かく尖った峰
+    const f = (0.9 + i * 0.35 + mt * 2.2) / Math.max(W, 1), z = tSec * 0.0025 + i * 7.1;
+    const n1 = noise(x * f + i * 17.3, i * 3.7 + 0.5, z), n2 = noise(x * f * 2.3 + 40, i * 5.3 + 0.2, z * 1.3);
+    let smooth = 0.5 + 0.5 * (0.85 * n1 + 0.15 * n2 * mt * 2);
+    smooth = smooth * smooth * (3 - 2 * smooth);                 // 丘の頂も谷も丸く
+    const ridged = 1 - Math.abs(n1 * 1.25 + n2 * 0.3);           // 尖った峰
+    return yb - amp * clamp(lerp(smooth, ridged, mt * mt * 0.9), 0, 1.2);
   }
   function landBase() { return H * (1 - lerp(0.1, 0.62, program.horizon ? P.horizon : OUT_INFO.horizon.def)); }
   // 山並みは別の画面（landCv）に描き、それを一度だけ薄く重ねる。
@@ -1137,29 +1139,42 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     const st = program.strata ? P.strata : 0;
     const yb0 = landBase(), haze = mixc(sk.top, sk.bot, 0.85);
     const col = program.mcolor ? rgb255(rampColor(program.mcolor.ramp || LAND_RAMP, P.mcolor)) : mixc(sk.bot, [8, 10, 18], 0.78);
-    const n = 4, stepX = view.lite ? 12 : 6;
+    const n = Math.round(lerp(6, 4, mt)), stepX = view.lite ? 12 : 6;   // 丘のときは重なりを多く
+    const nx = Math.ceil((W + 2 * stepX) / stepX) + 1, xs = (k) => -stepX + k * stepX;
     for (let i = 0; i < n; i++) {
-      const depth = (i + 1) / n;                                   // 0.25（遠い）〜 1（近い）
+      const depth = (i + 1) / n;                                   // 遠い 〜 1（近い）
       const c = mixc(haze, col, 0.22 + 0.78 * Math.pow(depth, 1.3));
-      const amp = H * lerp(0.0, 0.4, mt) * (1.2 - 0.45 * depth) + H * 0.008;
-      const yb = yb0 + (H - yb0) * 0.12 * i;                        // 近い山ほど、ふもとが下
-      const ys = [];
-      for (let x = -stepX; x <= W + stepX; x += stepX) ys.push(ridgeY(x, i, mt, amp, yb));
-      const fillBelow = (off) => {
-        ctx.beginPath(); ctx.moveTo(-stepX, H + 2);
-        for (let k = 0; k < ys.length; k++) { const x = -stepX + k * stepX; ctx.lineTo(x, ys[k] + off(x, k)); }
-        ctx.lineTo(W + stepX, H + 2); ctx.closePath(); ctx.fill();
-      };
-      ctx.fillStyle = rgb(c); fillBelow(() => 0);
-      // 地層：稜線に沿った縞を、上から順に塗り重ねる
-      if (st > 0.01) {
-        const bandH = H * lerp(0.05, 0.012, st), m = Math.min(30, Math.ceil((H - yb + amp) / bandH));
-        const contrast = (0.1 + 0.32 * st) * (0.35 + 0.65 * depth);
-        for (let j = 1; j <= m; j++) {
-          const v = (hash1(j, i) - 0.5) * 2 * contrast;
-          ctx.fillStyle = rgb(v > 0 ? mixc(c, [255, 255, 255], v) : mixc(c, [0, 0, 0], -v));
-          const f2 = 1.7 / Math.max(W, 1);
-          fillBelow((x) => j * bandH * (1 + 0.45 * noise(x * f2 + j * 3.1, i * 9.1 + j * 0.7, tSec * 0.002)));
+      const amp = H * lerp(0.09, 0.4, mt) * (1.2 - 0.45 * depth) + H * 0.008;
+      const yb = yb0 + (H - yb0) * lerp(0.1, 0.12, mt) * i * (4 / n);   // 近い丘ほど、ふもとが下
+      const top = new Float32Array(nx);
+      for (let k = 0; k < nx; k++) top[k] = ridgeY(xs(k), i, mt, amp, yb);
+      ctx.fillStyle = rgb(c);
+      ctx.beginPath(); ctx.moveTo(xs(0), H + 2);
+      for (let k = 0; k < nx; k++) ctx.lineTo(xs(k), top[k]);
+      ctx.lineTo(xs(nx - 1), H + 2); ctx.closePath(); ctx.fill();
+      if (st <= 0.01) continue;
+      // 地層・畑：稜線に沿った縞を、さらに横にも区切って、少しずつ色の違う区画にする（パッチワーク）
+      const bandH = H * lerp(0.05, 0.012, st) * lerp(0.7, 1, depth);
+      const m = Math.min(30, Math.ceil((H - yb + amp) / bandH) + 1);
+      const contrast = (0.08 + 0.3 * st) * (0.35 + 0.65 * depth);
+      const segW = W * lerp(0.3, 0.09, st) * lerp(0.6, 1.2, depth), f2 = 1.7 / Math.max(W, 1);
+      const off = (j, x) => j * bandH * (1 + 0.45 * noise(x * f2 + j * 3.1, i * 9.1 + j * 0.7, tSec * 0.002));
+      for (let j = 0; j < m; j++) {
+        let k0 = 0, seg = 0;
+        while (k0 < nx - 1) {
+          // 区画の幅は区画ごとに変える（同じ幅で並ばないように）
+          const w = segW * (0.5 + hash1(seg + 3.3, i * 7 + j * 0.37));
+          const k1 = Math.min(nx - 1, k0 + Math.max(2, Math.round(w / stepX)));
+          const v = (hash1(j * 1.7 + seg * 0.9, i + 0.5) - 0.5) * 2 * contrast;
+          const tint = (hash1(seg * 2.3 + j, i * 3.1) - 0.5) * contrast * 0.8;   // 黄みがかった畑・青みがかった畑
+          let cc = v > 0 ? mixc(c, [255, 255, 255], v) : mixc(c, [0, 0, 0], -v);
+          cc = tint > 0 ? mixc(cc, [214, 190, 110], tint) : mixc(cc, [90, 130, 120], -tint);
+          ctx.fillStyle = rgb(cc);
+          ctx.beginPath();
+          for (let k = k0; k <= k1; k++) ctx.lineTo(xs(k), top[k] + off(j, xs(k)));
+          for (let k = k1; k >= k0; k--) ctx.lineTo(xs(k), top[k] + off(j + 1, xs(k)) + 0.6);
+          ctx.closePath(); ctx.fill();
+          k0 = k1; seg++;
         }
       }
     }
@@ -1200,14 +1215,14 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       const wgt = Math.pow(0.5 + 0.5 * noise(tSec * 0.01, 11.1 + k * 4.3, 2.9), 2) * 2;
       let sx = W * (0.5 + 0.55 * noise(tSec * 0.008, 3.3 + k * 5.1, 0.7 + k)) + W * 0.18 * P.drift * Math.sin(toRad);
       sx = clamp(sx, W * 0.04, W * 0.96);
-      const sig = W * (0.06 + 0.06 * noise(tSec * 0.01, 7.7 + k, 5.5) ** 2), b0 = Math.max(0, Math.floor((sx - 5 * sig) / sandBin)), b1 = Math.min(sh.length - 1, Math.ceil((sx + 5 * sig) / sandBin));
-      const norm = 1 / (2 * sig);   // 尖った山（安息角のように、まっすぐな斜面）
+      const sig = W * (0.09 + 0.08 * noise(tSec * 0.01, 7.7 + k, 5.5) ** 2), b0 = Math.max(0, Math.floor((sx - 3.5 * sig) / sandBin)), b1 = Math.min(sh.length - 1, Math.ceil((sx + 3.5 * sig) / sandBin));
+      const norm = 1 / (sig * Math.sqrt(2 * Math.PI));   // 丸くなだらかな丘
       sctx.fillStyle = cs; sctx.beginPath();
       sctx.moveTo(b0 * sandBin, H - sh[b0]);
       const olds = [];
       for (let b = b0; b <= b1; b++) {
         const x = b * sandBin, d = (x - sx) / sig;
-        olds.push(sh[b]); sh[b] += rate * wgt * norm * Math.exp(-Math.abs(d));
+        olds.push(sh[b]); sh[b] += rate * wgt * norm * Math.exp(-0.5 * d * d);
         sctx.lineTo(x, H - sh[b]);
       }
       for (let b = b1; b >= b0; b--) sctx.lineTo(b * sandBin, H - olds[b - b0] + 0.6);   // 少し重ねて、すき間を作らない
