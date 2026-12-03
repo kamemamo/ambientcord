@@ -49,7 +49,8 @@ h1 small { display: block; font-size: .42em; letter-spacing: .1em; color: var(--
 .a-values { grid-area: values; min-width: 0; }
 .a-vocab { min-width: 0; container-type: inline-size; }
 /* 天気・マイク・カメラは下に横並び。手で動かす欄はその下に横いっぱい */
-.a-env { grid-area: env; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
+.a-env { grid-area: env; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
+@media (max-width: 1200px) { .a-env { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .a-env { grid-template-columns: minmax(0, 1fr); } }
 .a-manual { grid-area: manual; min-width: 0; }
 
@@ -308,6 +309,13 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         </div>
         <p class="wx-status" id="lux-status">いまはシミュレーションの照度・色で動いています。カメラの映像から、照度（明るさ）と 赤み・緑み・青み（色っぽさ）を測ります。カメラがなければ照度センサーを使います（色は取れません）。映像は明るさと色を測るだけで、表示も録画も送信もしません。</p>
       </div>
+      <div class="wx">
+        <p class="label">センサーをつなぐ（M5StickS3・USB）</p>
+        <div class="wx-form">
+          <button class="btn" type="button" id="dev-btn" aria-pressed="false">センサーをつなぐ</button>
+        </div>
+        <p class="wx-status" id="dev-status">いまはシミュレーションの値で動いています。M5StickS3 を USB でつなぐと、傾き・揺れ・ボタン（距離センサーを差していれば 距離 も）が本物の値になります。Chrome か Edge で使えます。</p>
+      </div>
     </section>
 
     <section class="a-values" aria-label="いまの値">
@@ -437,7 +445,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (rest.length) OUT_GROUPS[OUT_GROUPS.length - 1][1].push(["そのほか", rest]);
   }
   const OUT_ORDER = OUT_GROUPS.flatMap(([, subs]) => subs.flatMap(([, ks]) => ks));
-  const IN = { "時刻": "time", "時間": "time", "気温": "temp", "温度": "temp", "音量": "sound", "音": "sound", "低音": "bass", "中音": "midr", "高音": "treble", "音程": "pitch", "照度": "lux", "明るさ": "lux", "赤み": "red", "緑み": "green", "青み": "blue", "風": "wind", "風速": "wind", "風向": "winddir", "雨": "rain", "雪": "snow", "雲": "cloud", "湿度": "humid", "気配": "presence", "人": "presence", "ゆらぎ": "yuragi" };
+  const IN = { "時刻": "time", "時間": "time", "気温": "temp", "温度": "temp", "音量": "sound", "音": "sound", "低音": "bass", "中音": "midr", "高音": "treble", "音程": "pitch", "照度": "lux", "明るさ": "lux", "赤み": "red", "緑み": "green", "青み": "blue", "風": "wind", "風速": "wind", "風向": "winddir", "雨": "rain", "雪": "snow", "雲": "cloud", "湿度": "humid", "気配": "presence", "人": "presence", "ゆらぎ": "yuragi", "傾き": "tilt", "揺れ": "shake", "ボタン": "button", "距離": "dist" };
   // 早見表：値が 0・0.5・1 のときの見え方
   const OUT_TABLE = {
     sky:   ["深夜", "正午", "深夜（0 と同じ）", "0.25 朝6時、0.75 夕方6時"],
@@ -516,14 +524,19 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ["青み", "青っぽさがない", "かなり青っぽい", "真っ青", "カメラの映像の青っぽさ。空・夜明け前・青い服・画面の光で上がる"],
     ["音程", "80 Hz（低い声）", "約 400 Hz", "2000 Hz（口笛）", "対数で換算。1 オクターブ ≒ 0.215。はっきりした高さがないときは前の値のまま"],
     ["気配", "だれもいない", "ときどき動く", "すぐそばで動き続けている", "ポインタが動くと上がり、止まると下がる"],
-    ["ゆらぎ", "—", "—", "—", "0〜1 を数十秒かけてゆっくり行き来する"]
+    ["ゆらぎ", "—", "—", "—", "0〜1 を数十秒かけてゆっくり行き来する"],
+    ["傾き", "左へ 90° 倒す", "まっすぐ", "右へ 90° 倒す", "M5StickS3 の傾き（「センサーをつなぐ」）。つないでいないときはシミュレーション"],
+    ["揺れ", "止まっている", "ゆっくり動かす", "強く振る", "M5StickS3 の動きの速さ。振るとすぐ上がり、ゆっくり下がる"],
+    ["ボタン", "離している", "—", "押している", "M5StickS3 の正面のボタン"],
+    ["距離", "2 cm", "約 28 cm", "4 m 以上", "Grove の距離センサー（Unit Ultrasonic-I2C）。対数で換算。近いほど 0。近づくほど大きくしたいときは 反転"]
   ];
   // 環境のカテゴリー：値がどこから来るか
   const IN_GROUPS = [
     ["時と気配", "いつでも使える", ["時刻", "気配", "ゆらぎ"]],
     ["天気", "天気につなぐ", ["気温", "風", "風向", "雨", "雪", "雲", "湿度"]],
     ["音", "マイクをつなぐ", ["音量", "低音", "中音", "高音", "音程"]],
-    ["光", "カメラをつなぐ", ["照度", "赤み", "緑み", "青み"]]
+    ["光", "カメラをつなぐ", ["照度", "赤み", "緑み", "青み"]],
+    ["センサー", "センサーをつなぐ", ["傾き", "揺れ", "ボタン", "距離"]]
   ];
   const IN_LIST = IN_GROUPS.flatMap((g) => g[2]);
   const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "大きさ", "倍音", "と", "から"];
@@ -1146,8 +1159,13 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     rain:  { label: "雨",   unit: "mm/h", min: 0, max: 20, step: 0.1, spread: 0, dec: 1 },
     snow:  { label: "雪",   unit: "cm/h", min: 0, max: 5, step: 0.1, spread: 0, dec: 1 },
     cloud: { label: "雲",   unit: "%", min: 0, max: 100, step: 1, spread: 20, dec: 0 },
-    humid: { label: "湿度", unit: "%", min: 0, max: 100, step: 1, spread: 8, dec: 0 }
+    humid: { label: "湿度", unit: "%", min: 0, max: 100, step: 1, spread: 8, dec: 0 },
+    tilt:  { label: "傾き", unit: "°", min: -90, max: 90, step: 1, spread: 6, dec: 0 },
+    shake: { label: "揺れ", unit: "%", min: 0, max: 100, step: 1, spread: 3, dec: 0 },
+    button: { label: "ボタン", unit: "", min: 0, max: 1, step: 1, spread: 0, dec: 0 },
+    dist:  { label: "距離", unit: "cm", min: 2, max: 400, step: 1, spread: 0, dec: 0 }
   };
+  const DEV_KEYS = ["tilt", "shake", "button", "dist"];   // M5StickS3（USB）から取るもの
   const WEATHER_KEYS = ["temp", "wind", "winddir", "rain", "snow", "cloud", "humid"];
   const KEYS = Object.keys(S);
   const MIC_KEYS = ["sound", "bass", "midr", "treble", "pitch"];   // マイクから取るもの
@@ -1168,6 +1186,10 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       case "humid": return 60;
       case "rain": return 0;
       case "snow": return 0;
+      case "tilt": return 0;
+      case "shake": return 4;
+      case "button": return 0;
+      case "dist": return 250;
       default: return 2.4;
     }
   }
@@ -1180,6 +1202,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     else if (key === "pitch") v = 220 * Math.exp(randn() * 0.55);   // 声や物音くらいの高さを、ときどき跳ばす
     else if (key === "rain") v = Math.random() < 0.08 ? 0.5 + Math.random() * 3 : 0;
     else if (key === "snow") v = Math.random() < (S.temp.value < 3 ? 0.12 : 0.03) ? 0.2 + Math.random() * 1.5 : 0;   // 寒いほど降りやすい
+    else if (key === "dist") v = Math.random() < 0.1 ? 30 + Math.random() * 90 : 250 + randn() * 30;   // ときどき人が近づく
+    else if (key === "button") v = Math.random() < 0.03 ? 1 : 0;
     else v = baseline(key, h) + randn() * s.spread;
     s.target = clamp(v, s.min, s.max);
   }
@@ -1203,6 +1227,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     KEYS.forEach((k) => {
       if (S[k].mode !== "manual") return;
       if (MIC_KEYS.includes(k) && mic.on) { S[k].mode = "mic"; }
+      else if (DEV_KEYS.includes(k) && dev.on && dev.seen[k]) { S[k].mode = "device"; }
       else if (k === "lux" && light.on) { S[k].mode = "light"; if (light.lux != null) S[k].target = light.lux; }
       else if (CAM_COLOR_KEYS.includes(k) && light.on && light.kind === "camera") { S[k].mode = "light"; }
       else if (weather.connected && WEATHER_KEYS.includes(k)) { S[k].mode = "weather"; S[k].target = weather.values[k]; }
@@ -1249,7 +1274,11 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       cloud: clamp(S.cloud.value / 100, 0, 1),
       humid: clamp(S.humid.value / 100, 0, 1),
       presence: presence.p,
-      yuragi: clamp(0.5 + noise(tSec * 0.035, 3.7, 9.1) * 1.1, 0, 1)
+      yuragi: clamp(0.5 + noise(tSec * 0.035, 3.7, 9.1) * 1.1, 0, 1),
+      tilt: clamp((S.tilt.value + 90) / 180, 0, 1),
+      shake: clamp(S.shake.value / 100, 0, 1),
+      button: clamp(S.button.value, 0, 1),
+      dist: clamp(Math.log(S.dist.value / 2) / Math.log(200), 0, 1)   // 2 cm〜4 m を対数で
     };
   }
   function evalBinding(b, env, dtSec) {
@@ -1762,7 +1791,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (mic.on) micTick(dtf);
     const fast = 1 - Math.pow(0.82, dtf);   // マイクは息や拍手にすぐ応えるように
     const lightEase = 1 - Math.pow(0.96, dtf);   // 明かりを点けた・消したが1秒ほどで伝わるように
-    KEYS.forEach((k) => { const s = S[k]; if (s.mode !== "manual") s.value += (s.target - s.value) * (s.mode === "mic" ? fast : s.mode === "light" ? lightEase : ease); });
+    KEYS.forEach((k) => { const s = S[k]; if (s.mode !== "manual") s.value += (s.target - s.value) * (s.mode === "mic" || s.mode === "device" ? fast : s.mode === "light" ? lightEase : ease); });
     if (now - presence.last > 500) presence.p = Math.max(0, presence.p - 0.006 * dtf);
     ENV = envValues(tSec);
     OUT_ORDER.forEach((k) => {
@@ -1806,7 +1835,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       const s = S[k];
       $("num-" + k).textContent = s.value.toFixed(s.dec);
       if (s.mode === "auto") $("in-" + k).value = s.value.toFixed(s.dec);
-      setChip($("chip-" + k), s.mode === "auto" ? "sim" : (s.mode === "weather" || s.mode === "mic" || s.mode === "light") ? "real" : "manual", s.mode === "auto" ? "シミュ" : s.mode === "weather" ? "実測" : s.mode === "mic" ? "マイク" : s.mode === "light" ? (light.kind === "sensor" ? "センサー" : "カメラ") : "手動");
+      setChip($("chip-" + k), s.mode === "auto" ? "sim" : (s.mode === "weather" || s.mode === "mic" || s.mode === "light" || s.mode === "device") ? "real" : "manual", s.mode === "auto" ? "シミュ" : s.mode === "weather" ? "実測" : s.mode === "mic" ? "マイク" : s.mode === "device" ? "機器" : s.mode === "light" ? (light.kind === "sensor" ? "センサー" : "カメラ") : "手動");
     });
     const here = presence.p > 0.15;
     $("num-presence").textContent = here ? "あり" : "なし";
@@ -3063,6 +3092,80 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     else if (t + 0.1 >= snd.nextBell) playBell(Math.max(t, snd.nextBell), mode, m);
   }
 
+  /* ================= Device（M5StickS3 を USB で） =================
+     M5StickS3 が 1 行に 1 つ送ってくる JSON を読む：{"tilt":-12.5,"shake":4.2,"button":0,"dist":153.2}
+     tilt は度（-90〜90）、shake は 0〜100、button は 0 か 1、dist は cm（距離センサーがあるときだけ）。
+     値を受け取るだけで、記録も送信もしない。 */
+  const dev = { on: false, port: null, reader: null, seen: {}, last: 0 };
+  function setD(text, kind) { const el = $("dev-status"); el.textContent = text; el.className = "wx-status" + (kind ? " " + kind : ""); }
+  function devUI() { const b = $("dev-btn"); b.textContent = dev.on ? "センサーを止める" : "センサーをつなぐ"; b.setAttribute("aria-pressed", dev.on ? "true" : "false"); }
+  function devLine(line) {
+    let d; try { d = JSON.parse(line); } catch (e) { return; }
+    if (!d || typeof d !== "object") return;
+    dev.last = performance.now();
+    DEV_KEYS.forEach((k) => {
+      const v = d[k];
+      if (typeof v !== "number" || !isFinite(v)) return;
+      const s = S[k];
+      if (!dev.seen[k]) { dev.seen[k] = true; if (s.mode !== "manual") s.mode = "device"; devMsg(); }
+      s.target = clamp(v, s.min, s.max);
+    });
+  }
+  function devMsg() {
+    const names = DEV_KEYS.filter((k) => dev.seen[k]).map((k) => S[k].label);
+    setD(names.length ? `センサーにつながっています。${names.join("・")} は M5StickS3 の本物の値で動きます。` : "センサーにつながりました。値が届くのを待っています…", "ok");
+  }
+  async function openPort(port) {
+    await port.open({ baudRate: 115200 });
+    Object.assign(dev, { on: true, port, seen: {} });
+    devUI(); devMsg();
+    try { localStorage.setItem("soyogi-dev", "1"); } catch (e) {}
+    const dec = new TextDecoderStream();
+    port.readable.pipeTo(dec.writable).catch(() => {});
+    dev.reader = dec.readable.getReader();
+    let buf = "";
+    try {
+      while (dev.on) {
+        const { value, done } = await dev.reader.read();
+        if (done) break;
+        buf += value;
+        let i;
+        while ((i = buf.indexOf("\n")) >= 0) { devLine(buf.slice(0, i).trim()); buf = buf.slice(i + 1); }
+        if (buf.length > 4096) buf = "";
+      }
+    } catch (e) {
+      if (dev.on) setD("センサーとのつながりが切れました。USB ケーブルを確かめて、もう一度つないでください。", "err");
+    }
+    endDev(false);
+  }
+  async function startDev() {
+    if (dev.on || dev.busy) return;
+    if (!("serial" in navigator)) { setD("このブラウザではセンサーをつなげません。Chrome か Edge で、https か localhost のページを開いてください。", "err"); return; }
+    dev.busy = true;
+    try { await openPort(await navigator.serial.requestPort()); }
+    catch (e) { if (e && e.name !== "NotFoundError") setD("センサーをつなげませんでした。ほかのアプリ（Arduino IDE のシリアルモニタなど）が使っていないか確かめてください。", "err"); }
+    finally { dev.busy = false; }
+  }
+  async function autoDev() {   // 前に許可した機器があれば、ボタンを押さなくてもつなぐ（展示用）
+    if (!("serial" in navigator) || dev.on) return;
+    try { const ports = await navigator.serial.getPorts(); if (ports.length) openPort(ports[0]); } catch (e) {}
+  }
+  function endDev(byUser) {
+    if (!dev.port && !dev.on) return;
+    const { reader, port } = dev;
+    Object.assign(dev, { on: false, reader: null, port: null });
+    if (reader) reader.cancel().catch(() => {});
+    if (port) setTimeout(() => port.close().catch(() => {}), 100);
+    DEV_KEYS.forEach((k) => { if (S[k].mode === "device") { S[k].mode = "auto"; newTarget(k); } });
+    dev.seen = {};
+    if (byUser) { try { localStorage.removeItem("soyogi-dev"); } catch (e) {} setD("センサーを止めました。シミュレーションの値に戻っています。"); }
+    devUI();
+  }
+  $("dev-btn").addEventListener("click", () => (dev.on ? endDev(true) : startDev()));
+  if ("serial" in navigator) navigator.serial.addEventListener("disconnect", (e) => { if (dev.port && e.target === dev.port) { setD("M5StickS3 が外れました。シミュレーションの値に戻っています。", "err"); endDev(false); } });
+  // 値が 3 秒届かなければ、シミュレーションに戻す（ボタンが押されたまま固まらないように）
+  setInterval(() => { if (dev.on && dev.last && performance.now() - dev.last > 3000) { DEV_KEYS.forEach((k) => { if (S[k].mode === "device") { S[k].mode = "auto"; newTarget(k); } }); dev.seen = {}; dev.last = 0; setD("センサーから値が届いていません。M5StickS3 の電源と、書き込んだプログラムを確かめてください。", "err"); } }, 1000);
+
   /* ================= Display mode（展示モード） ================= */
   // リンクの # の後ろに設定を入れる：
   //   #show&code=<コード>&place=札幌&mic=1&light=1&micgain=0&luxgain=0&cap=1&lite=1
@@ -3140,6 +3243,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (mic.on) q.push("mic=1", "micgain=" + mic.gain);
     if (snd.on) q.push("sound=1");
     if (light.on) q.push("light=1", "luxgain=" + light.gain);
+    if (dev.on) q.push("dev=1");
     if (view.cap) q.push("cap=1");
     if (view.lite) q.push("lite=1");
     return base + "#" + q.join("&");
@@ -3149,7 +3253,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     try { await navigator.clipboard.writeText(url); b.textContent = "コピーしました"; }
     catch (err) { window.prompt("このリンクをコピーしてください", url); }
     st.hidden = false; st.className = "wx-status";
-    st.textContent = "いまのコード" + (url.includes("place=") ? "・天気の場所" : "") + (url.includes("mic=1") ? "・マイク" : "") + (url.includes("light=1") ? "・明るさ" : "") + "の設定が入った、展示モードで開くリンクです。ラズパイのブラウザで開くと、そのまま展示が始まります。";
+    st.textContent = "いまのコード" + (url.includes("place=") ? "・天気の場所" : "") + (url.includes("mic=1") ? "・マイク" : "") + (url.includes("light=1") ? "・明るさ" : "") + (url.includes("dev=1") ? "・センサー" : "") + "の設定が入った、展示モードで開くリンクです。ラズパイのブラウザで開くと、そのまま展示が始まります。";
     setTimeout(() => (b.textContent = "展示用リンクをコピー"), 1600);
   });
 
@@ -3274,6 +3378,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     else if (place) { $("wx-city").value = place; connectByCity(place); }
     if (HP.get("mic") === "1") startMic();
     if (HP.get("light") === "1") startLight();
+    if (HP.get("dev") === "1") autoDev();
     if (HP.get("sound") === "1") startSound(true);
   }
 
