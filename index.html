@@ -1113,11 +1113,29 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     const t = isSun ? (h - 6) / 12 : ((h >= 18 ? h - 18 : h + 6) / 12);
     const md = Math.min(W, H), x = W * (0.08 + 0.84 * t), y = H * (0.84 - 0.62 * Math.sin(Math.PI * t)), r = 0.055 * md;
     const c = isSun ? "255,240,214" : "226,232,246";
-    const rg = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6);
+    const R = r * 2.6, x0 = x - R, y0 = y - R, S = R * 2;
+    // 山並みがあるときは、別の小さな画面に描いて山の形を抜いてから重ねる（山の向こうの太陽・月が透けないように）
+    const mask = landCv && layer.land > 0.01;
+    let g = ctx, ox = 0, oy = 0;
+    if (mask) {
+      if (!orbCv) orbCv = document.createElement("canvas");
+      const n = Math.max(1, Math.ceil(S));
+      if (orbCv.width !== n) { orbCv.width = n; orbCv.height = n; }
+      g = orbCv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, n, n);
+      ox = x0; oy = y0;
+    }
+    const rg = g.createRadialGradient(x - ox, y - oy, 0, x - ox, y - oy, R);
     rg.addColorStop(0, `rgba(${c},1)`); rg.addColorStop(0.3, `rgba(${c},0.85)`); rg.addColorStop(1, `rgba(${c},0)`);
-    ctx.globalAlpha = alpha * (isSun ? 0.9 : 0.75); ctx.fillStyle = rg;
-    ctx.fillRect(x - r * 2.6, y - r * 2.6, r * 5.2, r * 5.2); ctx.globalAlpha = 1;
+    g.fillStyle = rg;
+    if (!mask) { g.globalAlpha = alpha * (isSun ? 0.9 : 0.75); g.fillRect(x0, y0, S, S); g.globalAlpha = 1; return; }
+    g.fillRect(0, 0, S, S);
+    const k = landCv.width / Math.max(W, 1);
+    g.globalCompositeOperation = "destination-out"; g.globalAlpha = clamp(layer.land, 0, 1);
+    g.drawImage(landCv, x0 * k, y0 * k, S * k, S * k, 0, 0, S, S);
+    g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+    ctx.globalAlpha = alpha * (isSun ? 0.9 : 0.75); ctx.drawImage(orbCv, 0, 0, S, S, x0, y0, S, S); ctx.globalAlpha = 1;
   }
+  let orbCv = null;
 
   /* ---- 景色：山並み・地平線・地層 ----
      遠い山ほど空の色に溶ける（空気遠近）。山の形は数十分かけてゆっくり変わる。
