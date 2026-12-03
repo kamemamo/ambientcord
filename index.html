@@ -1691,7 +1691,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       const ac = new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === "suspended") { try { await ac.resume(); } catch (e) {} }
       const out = ac.createGain(); out.gain.value = 0;
-      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -8; comp.ratio.value = 1.6; comp.knee.value = 12;   // 音の大小の差を残すため弱めにかけ、大きすぎる音だけを抑える
       comp.connect(out); out.connect(ac.destination);
       const mix = ac.createGain();
       // いちばん低い音（およそ 90Hz より下）を削る。低い音が続くと、耳や頭が押されるように感じやすいため
