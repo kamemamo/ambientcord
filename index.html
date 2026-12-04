@@ -35,11 +35,12 @@ h1 small { display: block; font-size: .42em; letter-spacing: .1em; color: var(--
 .lede { margin: 0; color: var(--muted); }
 
 .main { display: grid; gap: 28px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  grid-template-areas: "stage code" "values code" "env code"; align-items: start; }
-@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "code" "values" "env"; } }
+  grid-template-areas: "stage code" "vocab vocab" "env values"; align-items: start; }
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "code" "vocab" "env" "values"; } }
 .a-stage { grid-area: stage; display: grid; gap: 10px; min-width: 0; }
 .a-code { grid-area: code; display: grid; gap: 14px; min-width: 0; }
 .a-values { grid-area: values; min-width: 0; }
+.a-vocab { grid-area: vocab; min-width: 0; }
 .a-env { grid-area: env; min-width: 0; }
 
 .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 3px; overflow: hidden; background: var(--surface); }
@@ -112,6 +113,9 @@ body.show .show-hint.on { opacity: 1; }
 
 /* vocabulary */
 .vocab { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.vcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 28px; align-items: start; }
+.vcol { display: grid; gap: 10px; min-width: 0; }
+@media (max-width: 700px) { .vcols { grid-template-columns: minmax(0, 1fr); } }
 .vg { display: grid; gap: 4px; }
 .vg .words { display: flex; flex-wrap: wrap; gap: 6px; }
 .vsub { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 6px 10px; align-items: start; }
@@ -226,8 +230,12 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         <button class="btn" type="button" data-preset="waterside">水辺の風</button>
         <button class="btn" type="button" id="btn-copy">コピー</button>
       </div>
+    </section>
+
+    <section class="a-vocab" aria-label="言葉">
       <div class="vocab" id="vocab">
         <p class="vhint">言葉をタップすると、カーソルの位置に入ります。行番号を押すと、その行だけを動かせます。</p>
+        <div class="vcols"><div class="vcol" id="vcol-out"></div><div class="vcol" id="vcol-rest"></div></div>
       </div>
     </section>
 
@@ -917,8 +925,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ["環境（← の右）", IN_GROUPS.map(([name, how, ws]) => [name, how, ws.map((w) => [w, "in"])])],
     ["色", [["", "", Object.keys(COLORS).map((w) => [w, "col"])]]]
   ];
-  const vocab = $("vocab");
-  VG.forEach(([title, subs]) => {
+  VG.forEach(([title, subs], gi) => {
+    const vocab = $(gi === 0 ? "vcol-out" : "vcol-rest");   // 左に表現、右につなぎ・環境・色
     const g = document.createElement("div"); g.className = "vg";
     g.innerHTML = `<p class="label">${title}</p>`;
     subs.forEach(([sub, how, words]) => {
