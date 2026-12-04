@@ -35,23 +35,16 @@ h1 small { display: block; font-size: .42em; letter-spacing: .1em; color: var(--
 .lede { margin: 0; color: var(--muted); }
 
 .main { display: grid; gap: 28px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  grid-template-areas: "stage side" "code side" "values values"; align-items: start; }
-.a-side { grid-area: side; display: grid; gap: 28px; min-width: 0; }
-/* 広い画面：右の列は細いので、言葉は 1 列に */
-.a-side .vcols { grid-template-columns: minmax(0, 1fr); }
-.a-side > section { grid-area: auto; }
-@media (max-width: 900px) {
-  .main { grid-template-areas: "stage side" "code code" "vocab vocab" "values values"; }
-  .a-side { display: contents; }
-  .a-side > .a-env { grid-area: side; } .a-side > .a-vocab { grid-area: vocab; }
-  .a-side .vcols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-}
-@media (max-width: 540px) { .main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "code" "side" "vocab" "values"; } }
+  grid-template-areas: "stage vocab" "code vocab" "env env" "values values"; align-items: start; }
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "code" "vocab" "env" "values"; } }
 .a-stage { grid-area: stage; display: grid; gap: 10px; min-width: 0; }
 .a-code { grid-area: code; display: grid; gap: 14px; min-width: 0; }
 .a-values { grid-area: values; min-width: 0; }
-.a-vocab { grid-area: vocab; min-width: 0; }
-.a-env { grid-area: env; min-width: 0; }
+.a-vocab { grid-area: vocab; min-width: 0; container-type: inline-size; }
+/* 天気・マイク・カメラは下に横並び。手で動かす欄はその下に横いっぱい */
+.a-env { grid-area: env; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
+@media (max-width: 900px) { .a-env { grid-template-columns: minmax(0, 1fr); } }
+.a-env > details.env { grid-column: 1 / -1; }
 
 .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 3px; overflow: hidden; background: var(--surface); }
 #cv { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
@@ -125,16 +118,16 @@ body.show .show-hint.on { opacity: 1; }
 
 /* vocabulary */
 .vocab { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
-.vcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 28px; align-items: start; }
+.vcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
 .vcol { display: grid; gap: 10px; min-width: 0; }
-@media (max-width: 700px) { .vcols, .a-side .vcols { grid-template-columns: minmax(0, 1fr); } }
+/* 言葉は絵の右の列に 1 列で。列が細いときは小見出しを上に */
 .vg { display: grid; gap: 4px; }
 .vg .words { display: flex; flex-wrap: wrap; gap: 6px; }
 .vsub { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 6px 10px; align-items: start; }
 .vsub.flat { grid-template-columns: minmax(0, 1fr); }
 .vsub-name { margin: 0; padding-top: 8px; font-size: 12px; line-height: 1.4; color: var(--muted); }
 .vsub-name span { display: block; font-size: 11px; opacity: .8; }
-@media (max-width: 560px) { .vsub { grid-template-columns: minmax(0, 1fr); gap: 4px; } .vsub-name { padding-top: 4px; } .vsub-name span { display: inline; margin-left: .6em; } }
+@container (max-width: 400px) { .vsub { grid-template-columns: minmax(0, 1fr); gap: 4px; } .vsub-name { padding-top: 4px; } .vsub-name span { display: inline; margin-left: .6em; } }
 .w { font-family: var(--f-mono); font-size: 14px; line-height: 1.3; padding: 6px 10px; min-height: 34px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
 .w.out { color: var(--c-out); } .w.in { color: var(--c-in); } .w.mod { color: var(--c-mod); }
 .w.col { box-shadow: inset 0 -4px 0 var(--sw); }
@@ -248,12 +241,13 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       </div>
     </section>
 
-    <section class="a-values" aria-label="いまの値">
-      <p class="label" style="margin-bottom:6px">表現のいまの値</p>
-      <div class="vals" id="vals"></div>
+    <section class="a-vocab" aria-label="言葉">
+      <div class="vocab" id="vocab">
+        <p class="vhint">言葉をタップすると、カーソルの位置に入ります。行番号を押すと、その行だけを動かせます。</p>
+        <div class="vcols"><div class="vcol" id="vcol-out"></div><div class="vcol" id="vcol-rest"></div></div>
+      </div>
     </section>
 
-    <div class="a-side">
     <section class="a-env">
       <div class="wx">
         <p class="label">実際の天気につなぐ（Open-Meteo）</p>
@@ -296,13 +290,10 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       </details>
     </section>
 
-    <section class="a-vocab" aria-label="言葉">
-      <div class="vocab" id="vocab">
-        <p class="vhint">言葉をタップすると、カーソルの位置に入ります。行番号を押すと、その行だけを動かせます。</p>
-        <div class="vcols"><div class="vcol" id="vcol-out"></div><div class="vcol" id="vcol-rest"></div></div>
-      </div>
+    <section class="a-values" aria-label="いまの値">
+      <p class="label" style="margin-bottom:6px">表現のいまの値</p>
+      <div class="vals" id="vals"></div>
     </section>
-    </div>
   </div>
 
   <section class="note">
