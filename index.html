@@ -35,12 +35,19 @@ h1 small { display: block; font-size: .42em; letter-spacing: .1em; color: var(--
 .lede { margin: 0; color: var(--muted); }
 
 .main { display: grid; gap: 28px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  grid-template-areas: "stage vocab" "manual vocab" "code vocab" "env env" "values values"; align-items: start; }
-@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "manual" "code" "vocab" "env" "values"; } }
+  grid-template-areas: "stage side" "manual side" "code side" "env env" "values values"; align-items: start; }
+/* 右の列：いまの環境と操作、その下に言葉 */
+.a-side { grid-area: side; display: grid; gap: 22px; min-width: 0; }
+.a-ctl { display: grid; gap: 10px; min-width: 0; }
+@media (max-width: 900px) {
+  .main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "ctl" "manual" "code" "vocab" "env" "values"; }
+  .a-side { display: contents; }
+  .a-ctl { grid-area: ctl; } .a-vocab { grid-area: vocab; }
+}
 .a-stage { grid-area: stage; display: grid; gap: 10px; min-width: 0; }
 .a-code { grid-area: code; display: grid; gap: 14px; min-width: 0; }
 .a-values { grid-area: values; min-width: 0; }
-.a-vocab { grid-area: vocab; min-width: 0; container-type: inline-size; }
+.a-vocab { min-width: 0; container-type: inline-size; }
 /* 天気・マイク・カメラは下に横並び。手で動かす欄はその下に横いっぱい */
 .a-env { grid-area: env; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
 @media (max-width: 900px) { .a-env { grid-template-columns: minmax(0, 1fr); } }
@@ -199,6 +206,10 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   <div class="main">
     <section class="a-stage" aria-label="作品">
       <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="そよぎで書いた関係に従って変化する流れの絵"></canvas><p class="show-cap" id="show-cap" aria-hidden="true"></p><p class="show-hint" id="show-hint" role="status">Esc・ダブルクリックで戻ります</p></div>
+    </section>
+
+    <div class="a-side">
+    <section class="a-ctl" aria-label="いまの環境と操作">
       <p class="cap-label">いまの環境</p>
       <p class="cap-text" id="cap-text">読み込み中</p>
       <div class="btns show-ctl">
@@ -213,6 +224,14 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       <p class="wx-status" id="link-status" hidden></p>
       <p class="wx-status" id="snd-status" hidden></p>
     </section>
+
+    <section class="a-vocab" aria-label="言葉">
+      <div class="vocab" id="vocab">
+        <p class="vhint">言葉をタップすると、カーソルの位置に入ります。行番号を押すと、その行だけを動かせます。</p>
+        <div class="vcols"><div class="vcol" id="vcol-out"></div><div class="vcol" id="vcol-rest"></div></div>
+      </div>
+    </section>
+    </div>
 
     <section class="a-manual" aria-label="環境を手で動かす">
       <details class="env" id="env">
@@ -249,13 +268,6 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         <button class="btn" type="button" data-preset="garden">水の庭</button>
         <button class="btn" type="button" data-preset="waterside">水辺の風</button>
         <button class="btn" type="button" id="btn-copy">コピー</button>
-      </div>
-    </section>
-
-    <section class="a-vocab" aria-label="言葉">
-      <div class="vocab" id="vocab">
-        <p class="vhint">言葉をタップすると、カーソルの位置に入ります。行番号を押すと、その行だけを動かせます。</p>
-        <div class="vcols"><div class="vcol" id="vcol-out"></div><div class="vcol" id="vcol-rest"></div></div>
       </div>
     </section>
 
