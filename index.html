@@ -35,8 +35,8 @@ h1 small { display: block; font-size: .42em; letter-spacing: .1em; color: var(--
 .lede { margin: 0; color: var(--muted); }
 
 .main { display: grid; gap: 28px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  grid-template-areas: "stage code" "vocab vocab" "env values"; align-items: start; }
-@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "code" "vocab" "env" "values"; } }
+  grid-template-areas: "stage env" "code env" "vocab vocab" "values values"; align-items: start; }
+@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "code" "env" "vocab" "values"; } }
 .a-stage { grid-area: stage; display: grid; gap: 10px; min-width: 0; }
 .a-code { grid-area: code; display: grid; gap: 14px; min-width: 0; }
 .a-values { grid-area: values; min-width: 0; }
@@ -63,8 +63,10 @@ body.show .show-hint.on { opacity: 1; }
 .cap-text { margin: 0; font-family: var(--f-display); font-size: 17px; font-weight: 500; letter-spacing: .08em; }
 
 /* editor */
-.ed { position: relative; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
-.ed:focus-within { border-color: var(--accent); }
+/* コードはスクロールできる窓。中の .ed はコードの長さまで伸び、窓ごと動く */
+.ed-win { max-height: min(26em, 70vh); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+.ed-win:focus-within { border-color: var(--accent); }
+.ed { position: relative; }
 .ed pre, .ed textarea {
   margin: 0; padding: 14px 64px 14px 3em; font-family: var(--f-mono); font-size: 15px; line-height: 1.9;
   white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; tab-size: 4; letter-spacing: 0; border: 0;
@@ -129,7 +131,9 @@ body.show .show-hint.on { opacity: 1; }
 .vhint { margin: 0; font-size: 12px; color: var(--muted); }
 
 /* live values */
-.vals { border-bottom: 1px solid var(--line); }
+.vals { border-bottom: 1px solid var(--line); columns: 3 300px; column-gap: 28px; }
+.vrow { break-inside: avoid; }
+.vhead { break-inside: avoid; break-after: avoid; }
 .vrow { display: grid; grid-template-columns: 4.6em minmax(0, 1fr) 3em; gap: 4px 12px; align-items: center; padding-block: 8px; border-top: 1px solid var(--line); }
 .vrow .nm { font-weight: 500; }
 .vhead { margin: 0; padding: 14px 0 4px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
@@ -208,9 +212,11 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     </section>
 
     <section class="a-code" aria-label="コード">
-      <div class="ed">
-        <pre id="hl" aria-hidden="true"></pre>
-        <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="そよぎのコード"></textarea>
+      <div class="ed-win" id="ed-win">
+        <div class="ed">
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="そよぎのコード"></textarea>
+        </div>
       </div>
       <p class="status" id="status"></p>
       <p class="solo-note" id="solo-note" hidden></p>
