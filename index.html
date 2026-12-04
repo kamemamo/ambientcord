@@ -36,7 +36,8 @@ h1 small { display: block; font-size: .42em; letter-spacing: .1em; color: var(--
 
 .main { display: grid; gap: 28px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   grid-template-areas: "stage env" "code env" "vocab vocab" "values values"; align-items: start; }
-@media (max-width: 900px) { .main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "code" "env" "vocab" "values"; } }
+@media (max-width: 900px) { .main { grid-template-areas: "stage env" "code code" "vocab vocab" "values values"; } }
+@media (max-width: 540px) { .main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "code" "env" "vocab" "values"; } }
 .a-stage { grid-area: stage; display: grid; gap: 10px; min-width: 0; }
 .a-code { grid-area: code; display: grid; gap: 14px; min-width: 0; }
 .a-values { grid-area: values; min-width: 0; }
