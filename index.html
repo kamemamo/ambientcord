@@ -276,7 +276,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     <ol>
       <li>一行に一つ、<code>表現 ← 環境</code> と書きます。<code>&lt;-</code> や <code>は</code> でもかまいません。</li>
       <li>環境どうしは <code>と</code> でつなぐと平均になります。数値（0〜1）もそのまま書けます。</li>
-      <li>右に言葉を足すと値が変わります。<code>反転</code>・<code>× 0.5</code>・<code>+ 0.2</code>・<code>段階 4</code>・<code>ゆっくり</code>・<code>なじむ</code>、線の色には <code>青 … 橙</code> のような色のつながり、渦には <code>近く 30</code>。</li>
+      <li>右に言葉を足すと値が変わります。<code>反転</code>・<code>× 0.5</code>・<code>+ 0.2</code>・<code>段階 4</code>・<code>ゆっくり</code>・<code>なじむ</code>、線の色には <code>青 … 橙</code> のような色のつながり、渦には <code>近く 30</code>、音の行には <code>大きさ 0.5</code>（その音だけの音量。1 でいつも通り、最大 2）。</li>
     </ol>
     <p>各行の右端のバーは、その行がいま渡している値です。行番号を押すと、その行だけが動き、ほかの行は止まります（もう一度押すか Esc で戻ります）。</p>
     <p>すべての値は 0 から 1 の間に揃えてから表現に渡します。<code>#</code> から後ろはメモとして読み飛ばします。</p>
@@ -309,7 +309,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const view = { show: false, cap: false, lite: false, fs: false, linked: false };   // 展示モードの状態
 
   /* ================= Language: vocabulary ================= */
-  const OUT = { "空の色": "sky", "空": "sky", "光": "orb", "粒": "grain", "粒の色": "gcolor", "粒の大きさ": "gsize", "粒の速さ": "gspeed", "にじみ": "bleed", "うねり": "unr", "山": "mount", "山の色": "mcolor", "地層": "strata", "地平線": "horizon", "砂": "sand", "砂の色": "scolor", "砂の山": "sdunes", "音の明るさ": "sbright", "主音": "skey", "音の激しさ": "sintense", "音の温度": "stemp", "音色": "stimbre", "間": "srest", "音の間": "srest", "静かな時間": "squiet", "ベル": "sbell", "ベルの高さ": "sbellh", "ベルの音色": "sbellt", "音の距離": "sdist", "音の懐かしさ": "snost", "音の進み": "sprog", "和音の形": "svoice", "転調": "smod", "ベース": "sbass", "旋律": "smel", "水琴窟": "ssui", "風鈴": "sfurin", "歯切れ": "scrisp", "風の音": "swind", "水の音": "swater", "波の音": "swave", "雨音": "srain", "線の色": "color", "色": "color", "速さ": "speed", "軌跡": "trail", "向き": "drift", "方角": "heading", "渦": "swirl", "太さ": "width", "数": "count", "乱れ": "turb" };
+  const OUT = { "空の色": "sky", "空": "sky", "光": "orb", "粒": "grain", "粒の色": "gcolor", "粒の大きさ": "gsize", "粒の速さ": "gspeed", "にじみ": "bleed", "うねり": "unr", "山": "mount", "山の色": "mcolor", "地層": "strata", "地平線": "horizon", "砂": "sand", "砂の色": "scolor", "砂の山": "sdunes", "音の明るさ": "sbright", "主音": "skey", "音の激しさ": "sintense", "音の温度": "stemp", "音色": "stimbre", "間": "srest", "音の間": "srest", "静かな時間": "squiet", "ベル": "sbell", "ベルの高さ": "sbellh", "ベルの音色": "sbellt", "音の距離": "sdist", "音の懐かしさ": "snost", "音の進み": "sprog", "和音": "schord", "和音の形": "svoice", "転調": "smod", "ベース": "sbass", "旋律": "smel", "水琴窟": "ssui", "風鈴": "sfurin", "歯切れ": "scrisp", "風の音": "swind", "水の音": "swater", "波の音": "swave", "雨音": "srain", "線の色": "color", "色": "color", "速さ": "speed", "軌跡": "trail", "向き": "drift", "方角": "heading", "渦": "swirl", "太さ": "width", "数": "count", "乱れ": "turb" };
   const OUT_INFO = {
     sky:   { name: "空",     def: 0.5,  tip: "空の色（0 深夜 / 0.5 正午）" },
     orb:   { name: "光",     def: 0.5,  tip: "太陽・月の位置（0 深夜 / 0.5 正午）" },
@@ -338,6 +338,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     sbellt: { name: "ベルの音色", def: 0.5, tip: "ベルだけの音色（0 笛 〜 0.33 木管 〜 0.67 弦 〜 1 金属）。書かないときは 音色 に合わせる" },
     sdist: { name: "音の距離", def: 0.4, tip: "鳴る音の距離（0 近い 〜 1 遠い）。残響と広がりが変わる" },
     sprog: { name: "音の進み", def: 0, tip: "和音の進み方（0 漂う 〜 1 緊張から落ち着きへ向かう）" },
+    schord: { name: "和音", def: 1, tip: "和音の大きさ（0 鳴らさない 〜 1 いつも通り）。和音を鳴らさずに、旋律や自然の音だけを鳴らすときにも使う" },
     svoice: { name: "和音の形", def: 0, tip: "和音の積み方（0 3 度ずつ：ふつうの和音 〜 1 4 度ずつ：開いた、どこにも落ち着かない響き）。4 度ずつのときは、旋法に長く留まり、和音を 1 段ずつ平行に動かす" },
     smod: { name: "転調", def: 0, tip: "ときどき旋法ごと半音上がり、しばらくして戻る（0 動かない 〜 1 よく移る）" },
     sbass: { name: "ベース", def: 0, tip: "ベースの短い呼びかけと、和音の 2 回の応え（0 鳴らない 〜 1 よく呼びかける）" },
@@ -383,6 +384,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     sbellt: ["笛のように柔らかい", "木管と弦のあいだ", "金属のようにきらめく", "書かないときは 音色 に合わせる。どちらも書かないときは 音の温度 で丸さが変わる"],
     sdist: ["近い（響きが少なく、すぐそばで左右に広がる）", "少し離れている", "遠い（響きに包まれ、高い音が減り、中央に寄る）", "既定 0.4"],
     sprog: ["漂う（次の和音はランダム）", "ときどき流れが生まれる", "Ⅱ → Ⅴ → Ⅰ のように、緊張から落ち着きへ向かう", "既定 0。音の懐かしさ が 0.5 より上のときは Ⅰ–Ⅵ–Ⅳ–Ⅴ が優先"],
+    schord: ["鳴らさない（和音の動きは続き、旋律や水滴は和音の音を選ぶ）", "半分ほどの大きさ", "いつも通り（既定）", "書くと音が鳴り始める。大きさ n も使える"],
     svoice: ["3 度ずつ（いままでの和音）", "半分ほどの和音が 4 度ずつ", "4 度ずつ（開いた響き。旋法に長く留まる）", "4 度ずつの和音は、4 度を 3 つ重ねて、いちばん上に 3 度を足した 5 つの音"],
     smod: ["動かない", "数分に一度ほど半音上がる", "よく半音上がる", "上がっているのは 25〜60 秒。和音の区切りで移る。音の状態の表示の主音も変わる"],
     sbass: ["鳴らない", "ときどき呼びかける", "和音ごとに呼びかける", "呼びかけない和音でも、ときどき根音を短く弾く。90 Hz より低い音は鳴らさない。間 を書いているときは呼びかけない"],
@@ -436,7 +438,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ["ゆらぎ", "—", "—", "—", "0〜1 を数十秒かけてゆっくり行き来する"]
   ];
   const IN_LIST = ["時刻", "気温", "音量", "低音", "中音", "高音", "音程", "照度", "赤み", "緑み", "青み", "風", "風向", "雨", "雪", "雲", "湿度", "気配", "ゆらぎ"];
-  const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "と", "から"];
+  const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "大きさ", "と", "から"];
+  // 大きさ n が効く行（音を鳴らす行）
+  const VOL_KEYS = ["schord", "sbell", "smel", "sbass", "ssui", "sfurin", "swind", "swater", "swave", "srain"];
   const COLORS = {
     "青": [210, 65, 50], "水色": [190, 65, 62], "藍": [228, 55, 38], "緑": [140, 45, 45], "黄": [50, 85, 55],
     "金": [42, 70, 50], "橙": [25, 85, 55], "赤": [2, 70, 50], "桃": [335, 65, 70], "紫": [275, 45, 52],
@@ -512,8 +516,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       i++; return n.v;
     };
     try {
-      // sources
-      for (;;) {
+      // sources（音の行は「大きさ n」だけでもよい。そのときの値は既定の値）
+      if (peek() && peek().k === "mod" && peek().w === "大きさ") b.sources.push({ num: OUT_INFO[out].def });
+      else for (;;) {
         const tk = toks[i];
         if (!tk) throw new Error("「と」の後ろに環境を書いてください");
         if (tk.k === "in") b.sources.push({ key: IN[tk.w] });
@@ -531,6 +536,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
           else if (tk.w === "ゆっくり") { const n = peek() && peek().k === "num" ? toks[i++].v : 3; b.mods.push({ op: "slow", sec: Math.max(0.1, n), st: null }); }
           else if (tk.w === "段階") { const n = needNum("段階"); if (n < 2) throw new Error("段階 は 2 以上にしてください"); b.mods.push({ op: "step", n: Math.round(n) }); }
           else if (tk.w === "近く") { b.radius = clamp(needNum("近く"), 3, 100); if (out !== "swirl") b.warns.push("近く は 渦 のときだけ効きます"); }
+          else if (tk.w === "大きさ") { b.vol = clamp(needNum("大きさ"), 0, 2); if (!VOL_KEYS.includes(out)) b.warns.push("大きさ は 音を鳴らす行（和音・ベル・旋律・ベース・水琴窟・風鈴・風の音・水の音・波の音・雨音）のときだけ効きます"); }
           else if (tk.w === "と") throw new Error("「と」は環境どうしをつなぐときに使います");
           else if (tk.w === "なじむ") { const n = peek() && peek().k === "num" ? toks[i++].v : 60; b.mods.push({ op: "fit", sec: clamp(n, 5, 600), lo: null, hi: null }); }
           else throw new Error("「から」は 青 から 橙 のように色をつなぐときに使います");
@@ -870,7 +876,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   // vocabulary chips
   const VG = [
     ["表現（← の左）", Object.values(OUT_INFO).map((o) => [o.name, "out", o.tip])],
-    ["つなぎ・調整", [["←", "mod"], ["と", "mod"], ["反転", "mod"], ["ゆっくり", "mod"], ["なじむ", "mod"], ["×", "mod"], ["+", "mod"], ["段階", "mod"], ["近く", "mod"], ["…", "mod"]]],
+    ["つなぎ・調整", [["←", "mod"], ["と", "mod"], ["反転", "mod"], ["ゆっくり", "mod"], ["なじむ", "mod"], ["×", "mod"], ["+", "mod"], ["段階", "mod"], ["近く", "mod"], ["大きさ", "mod"], ["…", "mod"]]],
     ["環境（← の右）", IN_LIST.map((w) => [w, "in"])],
     ["色", Object.keys(COLORS).map((w) => [w, "col"])]
   ];
@@ -1146,7 +1152,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const VOID = [9, 11, 10];   // 何も書かれていないときの色
   const GRAIN_KEYS = ["grain", "gcolor", "gsize", "gspeed"];   // どれか一つでも書くと粒が現れる
   const BELL_KEYS = ["sbell", "sbellh", "sbellt"];   // ベルだけの言葉
-  const SOUND_KEYS = ["skey", "sbright", "sintense", "stemp", "stimbre", "srest", "squiet", ...BELL_KEYS, "sdist", "snost", "sprog", "svoice", "smod", "sbass", "smel", "scrisp", "ssui", "sfurin", "swind", "swater", "swave", "srain"];   // どれか一つでも書くと音が鳴る（「音を鳴らす」を押したとき）
+  const SOUND_KEYS = ["skey", "sbright", "sintense", "stemp", "stimbre", "srest", "squiet", ...BELL_KEYS, "sdist", "snost", "sprog", "schord", "svoice", "smod", "sbass", "smel", "scrisp", "ssui", "sfurin", "swind", "swater", "swave", "srain"];   // どれか一つでも書くと音が鳴る（「音を鳴らす」を押したとき）
   const ORN_KEYS = [...BELL_KEYS, "ssui", "sfurin", "swind", "swater", "swave", "srain"];   // 飾りの音・自然の音の言葉。これだけを書いたときは、和音は鳴らさない
   const LAND_KEYS = ["mount", "mcolor", "strata", "horizon"];   // どれか一つでも書くと山並みが現れる
   const SAND_KEYS = ["sand", "sdunes", "scolor"];                         // どれか一つでも書くと砂が落ちて積もる
@@ -2122,6 +2128,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   }
   $("snd-btn").addEventListener("click", () => (snd.on ? stopSound() : startSound(false)));
 
+  // 音ごとの大きさ：行の「大きさ n」（書かないときは 1）
+  const volOf = (k) => (program[k] && program[k].vol != null ? program[k].vol : 1);
   // いまの雰囲気の値
   const mood = () => ({ bright: clamp(P.sbright, 0, 1), inten: clamp(P.sintense, 0, 1), temp: clamp(P.stemp, 0, 1), dist: clamp(P.sdist, 0, 1), nost: clamp(P.snost, 0, 1), prog: clamp(P.sprog, 0, 1), timbre: clamp(P.stimbre, 0, 1), voicing: program.svoice ? clamp(P.svoice, 0, 1) : 0, crisp: program.scrisp ? clamp(P.scrisp, 0, 1) : 0 });
   /* 音色：笛・木管・弦・金属の4つの倍音の並びを、値に合わせて混ぜた波形を作る。
@@ -2237,7 +2245,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         const ts = t + st, a = Math.min(att, L * 0.5);
         // 歯切れ：頭をはっきり出してから少し引く（弾いた音のように）。和音の頭には、ごく短い当たりの音も足す
         const sus = lerp(1, 0.5, c), dk = Math.min(0.35, (L - a) * 0.4);
-        if (c > 0.05 && j === 0) click(ts, 0.02 * c, 2400, snd.mix);
+        if (c > 0.05 && j === 0) click(ts, 0.02 * c * (program.schord ? clamp(P.schord, 0, 1) : 1) * volOf("schord"), 2400, snd.mix);
         layers.forEach(([type, mul, det, pk]) => {
           const o = voice(type, mtof(midi) * mul, det), g = snd.ac.createGain();
           g.gain.setValueAtTime(0, ts); g.gain.linearRampToValueAtTime(pk, ts + a);
@@ -2256,7 +2264,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     const g = ac.createGain(), g2 = ac.createGain(), f = ac.createBiquadFilter();
     f.type = "lowpass"; f.frequency.value = lerp(1400, 700, m.temp); f.Q.value = 0.7;
     L = Math.max(0.3, L);
-    const v = 0.1 * (0.85 + 0.3 * Math.random());
+    const v = 0.1 * (0.85 + 0.3 * Math.random()) * volOf("sbass");
+    if (v < 1e-4) return;
     g.gain.setValueAtTime(0, ts); g.gain.linearRampToValueAtTime(v, ts + 0.012);
     g.gain.exponentialRampToValueAtTime(v * 0.4, ts + 0.25); g.gain.setTargetAtTime(0.0001, ts + L, 0.12);
     g2.gain.value = 0.25;
@@ -2329,7 +2338,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     let midi = noteOf(mode, deg, 1 + (Math.random() < 0.45 ? 1 : 0));
     while (midi > 96) midi -= 12;
     while (midi < 72) midi += 12;
-    const f = mtof(midi), vel = (small ? 0.4 : 1) * 0.07 * (0.6 + 0.4 * Math.random());
+    const f = mtof(midi), vel = (small ? 0.4 : 1) * 0.07 * (0.6 + 0.4 * Math.random()) * volOf("ssui");
+    if (vel < 1e-5) return;
     const dec = lerp(3.2, 1.6, m.inten) * (0.8 + 0.4 * Math.random()) * lerp(1, 0.55, m.crisp);
     const pan = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
     if (pan.pan) pan.pan.value = (Math.random() * 2 - 1) * 0.3;
@@ -2360,6 +2370,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   /* 風鈴：ガラスの風鈴。整数倍でない倍音を重ね、基音は 2 つの音を少しずらしてゆっくりうならせる。
      風が来たときだけ、ふくらんで消える風の強さに合わせて、ひとかたまりに鳴る */
   function playFurin(t, midi, vel, c) {
+    vel *= volOf("sfurin");
+    if (vel < 1e-5) return;
     const ac = snd.ac, f = mtof(midi);
     const pan = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
     if (pan.pan) pan.pan.value = 0.35 + (Math.random() * 2 - 1) * 0.05;   // 窓辺の右のあたりに吊るしてある
@@ -2405,22 +2417,22 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     snd.wind.forEach((w) => {
       const g = wv < 0.02 ? 0 : clamp(wv * (0.35 + 1.1 * w.f(d)), 0, 1.3);
       sum += g;
-      w.g.gain.setTargetAtTime(0.35 * Math.pow(g, 1.5), t, 0.15);
+      w.g.gain.setTargetAtTime(0.35 * Math.pow(g, 1.5) * volOf("swind"), t, 0.15);
       w.bp.frequency.setTargetAtTime(lerp(250, 1100, Math.min(1, g)), t, 0.2);
-      w.gw.gain.setTargetAtTime(0.16 * Math.pow(Math.max(0, g - 0.5), 1.5), t, 0.25);
+      w.gw.gain.setTargetAtTime(0.16 * volOf("swind") * Math.pow(Math.max(0, g - 0.5), 1.5), t, 0.25);
       w.wh.frequency.setTargetAtTime(lerp(500, 1700, Math.min(1, g)), t, 0.3);
     });
     snd.windG = sum / snd.wind.length;
     // 水：流れる床の音と、たくさんの小さな泡の音
     const av = val("swater"), af = snd.waterF(d);
-    snd.waterG.gain.setTargetAtTime(av < 0.02 ? 0 : 0.14 * av * (0.6 + 0.8 * af), t, 0.3);
+    snd.waterG.gain.setTargetAtTime(av < 0.02 ? 0 : 0.14 * av * (0.6 + 0.8 * af) * volOf("swater"), t, 0.3);
     if (av >= 0.02) for (let k = count(lerp(4, 45, av) * (0.5 + af) * d); k > 0; k--) bubble(t + 0.05 + Math.random() * d, av);
     // 波：寄せるときはフィルターが開いて大きくなり、返すときは閉じて小さくなる。返すときに泡の音が残る
     const sv = val("swave");
     if (sv < 0.02) { snd.waveG.gain.setTargetAtTime(0, t, 1); snd.foamG.gain.setTargetAtTime(0, t, 1); snd.nextWave = t + 0.3; }
     else if (t >= snd.nextWave) {
       const t0 = t + 0.05, per = lerp(12, 7, sv) * (0.85 + 0.3 * Math.random()), rise = per * (0.4 + 0.1 * Math.random());
-      const A = 0.32 * lerp(0.5, 1, sv) * (0.6 + 0.4 * Math.random());
+      const A = 0.32 * lerp(0.5, 1, sv) * (0.6 + 0.4 * Math.random()) * volOf("swave");
       const g = snd.waveG.gain, fq = snd.waveF.frequency, fo = snd.foamG.gain;
       g.cancelScheduledValues(t0); fq.cancelScheduledValues(t0); fo.cancelScheduledValues(t0);
       g.setTargetAtTime(A, t0, rise / 3); fq.setTargetAtTime(lerp(1400, 3000, sv), t0, rise / 3);
@@ -2430,10 +2442,10 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     }
     // 雨：高い音の床と、雨粒の音。ときどき葉に当たる大きな粒
     const rv = val("srain"), rf = snd.rainF(d);
-    snd.rainG.gain.setTargetAtTime(rv < 0.02 ? 0 : 0.17 * Math.pow(rv, 0.8) * (0.7 + 0.6 * rf), t, 0.4);
+    snd.rainG.gain.setTargetAtTime(rv < 0.02 ? 0 : 0.17 * Math.pow(rv, 0.8) * (0.7 + 0.6 * rf) * volOf("srain"), t, 0.4);
     if (rv >= 0.02) for (let k = count(lerp(3, 70, rv) * (0.6 + 0.8 * rf) * d); k > 0; k--) {
       const ts = t + 0.05 + Math.random() * d;
-      click(ts, 0.2 * (0.15 + 0.85 * Math.random() ** 2), 2500 * Math.pow(2.8, Math.random()), any(snd.rainBus));
+      click(ts, 0.2 * (0.15 + 0.85 * Math.random() ** 2) * volOf("srain"), 2500 * Math.pow(2.8, Math.random()), any(snd.rainBus));
       if (Math.random() < 0.06) leafDrop(ts);
     }
   }
@@ -2442,7 +2454,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     const ac = snd.ac, o = ac.createOscillator(), g = ac.createGain();
     const f = 500 * Math.pow(5.5, Math.pow(Math.random(), 0.8 + 0.8 * v));
     const dur = lerp(0.045, 0.012, (f - 500) / 2250) * (0.7 + 0.6 * Math.random());
-    const amp = 0.12 * (0.25 + 0.75 * Math.random() ** 2);
+    const amp = 0.12 * (0.25 + 0.75 * Math.random() ** 2) * volOf("swater");
     o.frequency.setValueAtTime(f, ts); o.frequency.exponentialRampToValueAtTime(f * (1.3 + 0.5 * Math.random()), ts + dur);
     g.gain.setValueAtTime(0, ts); g.gain.linearRampToValueAtTime(amp, ts + 0.002); g.gain.exponentialRampToValueAtTime(0.0003, ts + dur);
     o.connect(g); g.connect(any(snd.bubbleBus)); o.start(ts); o.stop(ts + dur + 0.02);
@@ -2451,7 +2463,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   function leafDrop(ts) {
     const ac = snd.ac, o = ac.createOscillator(), g = ac.createGain(), f = 400 * Math.pow(3, Math.random());
     o.frequency.setValueAtTime(f, ts); o.frequency.exponentialRampToValueAtTime(f * 0.8, ts + 0.04);
-    g.gain.setValueAtTime(0, ts); g.gain.linearRampToValueAtTime(0.08 * (0.5 + 0.5 * Math.random()), ts + 0.002); g.gain.exponentialRampToValueAtTime(0.0003, ts + 0.04);
+    g.gain.setValueAtTime(0, ts); g.gain.linearRampToValueAtTime(0.08 * (0.5 + 0.5 * Math.random()) * volOf("srain") + 1e-5, ts + 0.002); g.gain.exponentialRampToValueAtTime(0.0003, ts + 0.04);
     o.connect(g); g.connect(any(snd.rainBus)); o.start(ts); o.stop(ts + 0.06);
   }
   // ミュートをつけたトランペットのような音：のこぎり波を細い帯域だけ通し、長い音には後半に少しビブラート
@@ -2463,7 +2475,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     vib.frequency.value = 5.2;
     vg.gain.setValueAtTime(0, ts); vg.gain.setValueAtTime(0, ts + Math.min(0.5, L * 0.5)); vg.gain.linearRampToValueAtTime(L > 1 ? 14 : 0, ts + L);
     vib.connect(vg); vg.connect(o.detune);
-    const v = 0.09 * lerp(0.8, 1.15, m.inten) * lerp(1, 1.25, m.crisp) * (0.85 + 0.3 * Math.random()), atk = (0.05 + m.dist * 0.05) * lerp(1, 0.4, m.crisp), relH = 0.25 * lerp(1, 0.4, m.crisp);
+    const v = 0.09 * lerp(0.8, 1.15, m.inten) * lerp(1, 1.25, m.crisp) * (0.85 + 0.3 * Math.random()) * volOf("smel"), atk = (0.05 + m.dist * 0.05) * lerp(1, 0.4, m.crisp), relH = 0.25 * lerp(1, 0.4, m.crisp);
     g.gain.setValueAtTime(0, ts); g.gain.linearRampToValueAtTime(v, ts + atk);
     g.gain.setValueAtTime(v, ts + Math.max(atk, L - 0.08)); g.gain.linearRampToValueAtTime(0, ts + L + relH);
     o.connect(bp); bp.connect(lp); lp.connect(g);
@@ -2518,6 +2530,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     snd.padFilter.frequency.setTargetAtTime(lerp(500, 3200, m.inten) * (0.8 + 0.4 * m.bright) * lerp(2.8, 0.4, m.temp) * lerp(1, 1.4, m.crisp), t, 0.5);
     // 距離：直接の音と残響の割合、遠いほど高い音が空気で減る
     snd.dry.gain.setTargetAtTime(lerp(1, 0.22, m.dist), t, 0.5);
+    // 和音とベルの大きさ（和音 の値 × 大きさ、ベル の大きさ）
+    snd.pad.gain.setTargetAtTime(0.9 * (program.schord ? clamp(P.schord, 0, 1) : 1) * volOf("schord"), t, 0.3);
+    snd.bell.gain.setTargetAtTime(volOf("sbell"), t, 0.3);
     const rvw = program.srest ? clamp(P.srest, 0, 1) : 0;
     snd.wet.gain.setTargetAtTime(lerp(0.15, 1.1, m.dist) * (1 - 0.5 * rvw) * lerp(1, 0.55, m.crisp), t, 0.5);   // 歯切れがよいほど、残響を控えて輪郭を見せる   // 間が深いほど残響を減らし、休符を静かに
     snd.air.frequency.setTargetAtTime(lerp(16000, 3000, m.dist), t, 0.5);
