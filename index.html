@@ -114,6 +114,11 @@ body.show .show-hint.on { opacity: 1; }
 .vocab { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
 .vg { display: grid; gap: 4px; }
 .vg .words { display: flex; flex-wrap: wrap; gap: 6px; }
+.vsub { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 6px 10px; align-items: start; }
+.vsub.flat { grid-template-columns: minmax(0, 1fr); }
+.vsub-name { margin: 0; padding-top: 8px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.vsub-name span { display: block; font-size: 11px; opacity: .8; }
+@media (max-width: 560px) { .vsub { grid-template-columns: minmax(0, 1fr); gap: 4px; } .vsub-name { padding-top: 4px; } .vsub-name span { display: inline; margin-left: .6em; } }
 .w { font-family: var(--f-mono); font-size: 14px; line-height: 1.3; padding: 6px 10px; min-height: 34px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
 .w.out { color: var(--c-out); } .w.in { color: var(--c-in); } .w.mod { color: var(--c-mod); }
 .w.col { box-shadow: inset 0 -4px 0 var(--sw); }
@@ -123,6 +128,8 @@ body.show .show-hint.on { opacity: 1; }
 .vals { border-bottom: 1px solid var(--line); }
 .vrow { display: grid; grid-template-columns: 4.6em minmax(0, 1fr) 3em; gap: 4px 12px; align-items: center; padding-block: 8px; border-top: 1px solid var(--line); }
 .vrow .nm { font-weight: 500; }
+.vhead { margin: 0; padding: 14px 0 4px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
+.vhead:first-child { border-top: 0; padding-top: 4px; }
 .vrow .src { grid-column: 2 / 4; font-family: var(--f-mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; line-height: 1.5; }
 .vrow.off .nm, .vrow.off .num { color: var(--muted); font-weight: 400; }
 .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
@@ -167,6 +174,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 .tbl .k-out { color: var(--c-out); } .tbl .k-in { color: var(--c-in); }
 .tbl td.num { text-align: left; font-family: var(--f-mono); font-size: 12px; white-space: nowrap; }
 .tbl .memo { color: var(--muted); }
+.tbl tr.grp th { padding-top: 16px; font-size: 12px; font-weight: 500; color: var(--muted); border-top: 0; }
 </style>
 </head>
 <body>
@@ -361,7 +369,28 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     count: { name: "数",     def: 0.7,  tip: "線の本数" },
     turb:  { name: "乱れ",   def: 0.3,  tip: "流れの細かさ" }
   };
-  const OUT_ORDER = Object.keys(OUT_INFO);
+  // 表現のカテゴリー（チップ・早見表・いまの値の並び）
+  const OUT_GROUPS = [
+    ["絵", [
+      ["空と光", ["sky", "orb"]],
+      ["線", ["color", "speed", "trail", "drift", "heading", "swirl", "width", "count", "turb"]],
+      ["粒", ["grain", "gcolor", "gsize", "gspeed"]],
+      ["線と粒の効果", ["bleed", "unr"]],
+      ["景色", ["mount", "mcolor", "strata", "horizon", "sand", "sdunes", "scolor"]]
+    ]],
+    ["音", [
+      ["音楽", ["skey", "sbright", "sintense", "stemp", "stimbre", "sdist", "snost", "sprog", "srest", "squiet", "schord", "scrisp"]],
+      ["モード奏法", ["svoice", "smod", "sbass", "smel"]],
+      ["ベル", ["sbell", "sbellh", "sbellt"]],
+      ["自然の音", ["ssui", "sfurin", "swind", "swater", "swave", "srain"]]
+    ]]
+  ];
+  {
+    const listed = OUT_GROUPS.flatMap(([, subs]) => subs.flatMap(([, ks]) => ks));
+    const rest = Object.keys(OUT_INFO).filter((k) => !listed.includes(k));
+    if (rest.length) OUT_GROUPS[OUT_GROUPS.length - 1][1].push(["そのほか", rest]);
+  }
+  const OUT_ORDER = OUT_GROUPS.flatMap(([, subs]) => subs.flatMap(([, ks]) => ks));
   const IN = { "時刻": "time", "時間": "time", "気温": "temp", "温度": "temp", "音量": "sound", "音": "sound", "低音": "bass", "中音": "midr", "高音": "treble", "音程": "pitch", "照度": "lux", "明るさ": "lux", "赤み": "red", "緑み": "green", "青み": "blue", "風": "wind", "風速": "wind", "風向": "winddir", "雨": "rain", "雪": "snow", "雲": "cloud", "湿度": "humid", "気配": "presence", "人": "presence", "ゆらぎ": "yuragi" };
   // 早見表：値が 0・0.5・1 のときの見え方
   const OUT_TABLE = {
@@ -437,7 +466,14 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ["気配", "だれもいない", "ときどき動く", "すぐそばで動き続けている", "ポインタが動くと上がり、止まると下がる"],
     ["ゆらぎ", "—", "—", "—", "0〜1 を数十秒かけてゆっくり行き来する"]
   ];
-  const IN_LIST = ["時刻", "気温", "音量", "低音", "中音", "高音", "音程", "照度", "赤み", "緑み", "青み", "風", "風向", "雨", "雪", "雲", "湿度", "気配", "ゆらぎ"];
+  // 環境のカテゴリー：値がどこから来るか
+  const IN_GROUPS = [
+    ["時と気配", "いつでも使える", ["時刻", "気配", "ゆらぎ"]],
+    ["天気", "天気につなぐ", ["気温", "風", "風向", "雨", "雪", "雲", "湿度"]],
+    ["音", "マイクをつなぐ", ["音量", "低音", "中音", "高音", "音程"]],
+    ["光", "カメラをつなぐ", ["照度", "赤み", "緑み", "青み"]]
+  ];
+  const IN_LIST = IN_GROUPS.flatMap((g) => g[2]);
   const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "大きさ", "と", "から"];
   // 大きさ n が効く行（音を鳴らす行）
   const VOL_KEYS = ["schord", "sbell", "smel", "sbass", "ssui", "sfurin", "swind", "swater", "swave", "srain"];
@@ -453,7 +489,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   MODS.forEach((w) => WORD_CAT[w] = "mod");
   Object.keys(COLORS).forEach((w) => WORD_CAT[w] = "col");
   const hsl = (c) => `hsl(${c[0]},${c[1]}%,${c[2]}%)`;
-  const OUT_NAMES = "空・光・粒・粒の色・粒の大きさ・粒の速さ・にじみ・うねり・山・山の色・地層・地平線・砂・砂の山・砂の色・主音・音の明るさ・音の激しさ・音の温度・音色・間・静かな時間・ベル・ベルの高さ・ベルの音色・音の距離・音の懐かしさ・音の進み・線の色・速さ・軌跡・向き・方角・渦・太さ・数・乱れ";
+  const OUT_NAMES = OUT_ORDER.map((k) => OUT_INFO[k].name).join("・");
   const IN_NAMES = IN_LIST.join("・");
 
   /* ================= Language: tokenizer & parser ================= */
@@ -874,24 +910,31 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   });
 
   // vocabulary chips
+  // [見出し, [[小見出し, 補足, 言葉の一覧], …]]。小見出しが空なら一段だけ
   const VG = [
-    ["表現（← の左）", Object.values(OUT_INFO).map((o) => [o.name, "out", o.tip])],
-    ["つなぎ・調整", [["←", "mod"], ["と", "mod"], ["反転", "mod"], ["ゆっくり", "mod"], ["なじむ", "mod"], ["×", "mod"], ["+", "mod"], ["段階", "mod"], ["近く", "mod"], ["大きさ", "mod"], ["…", "mod"]]],
-    ["環境（← の右）", IN_LIST.map((w) => [w, "in"])],
-    ["色", Object.keys(COLORS).map((w) => [w, "col"])]
+    ["表現（← の左）", OUT_GROUPS.flatMap(([big, subs]) => subs.map(([sub, ks]) => [big + "・" + sub, "", ks.map((k) => [OUT_INFO[k].name, "out", OUT_INFO[k].tip])]))],
+    ["つなぎ・調整", [["", "", [["←", "mod"], ["と", "mod"], ["反転", "mod"], ["ゆっくり", "mod"], ["なじむ", "mod"], ["×", "mod"], ["+", "mod"], ["段階", "mod"], ["近く", "mod"], ["大きさ", "mod"], ["…", "mod"]]]]],
+    ["環境（← の右）", IN_GROUPS.map(([name, how, ws]) => [name, how, ws.map((w) => [w, "in"])])],
+    ["色", [["", "", Object.keys(COLORS).map((w) => [w, "col"])]]]
   ];
   const vocab = $("vocab");
-  VG.forEach(([title, words]) => {
+  VG.forEach(([title, subs]) => {
     const g = document.createElement("div"); g.className = "vg";
-    g.innerHTML = `<p class="label">${title}</p><div class="words"></div>`;
-    const box = g.querySelector(".words");
-    words.forEach(([w, cat, tip]) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "w " + cat; b.textContent = w;
-      if (tip) b.title = tip;
-      if (cat === "col") b.style.setProperty("--sw", hsl(COLORS[w]));
-      b.addEventListener("click", () => insertWord(w, cat));
-      box.appendChild(b);
+    g.innerHTML = `<p class="label">${title}</p>`;
+    subs.forEach(([sub, how, words]) => {
+      const row = document.createElement("div"); row.className = sub ? "vsub" : "vsub flat";
+      if (sub) row.innerHTML = `<p class="vsub-name">${sub}${how ? `<span>${how}</span>` : ""}</p>`;
+      const box = document.createElement("div"); box.className = "words";
+      words.forEach(([w, cat, tip]) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "w " + cat; b.textContent = w;
+        if (tip) b.title = tip;
+        if (cat === "col") b.style.setProperty("--sw", hsl(COLORS[w]));
+        b.addEventListener("click", () => insertWord(w, cat));
+        box.appendChild(b);
+      });
+      row.appendChild(box);
+      g.appendChild(row);
     });
     vocab.appendChild(g);
   });
@@ -910,19 +953,26 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   /* ================= 早見表 ================= */
   {
     const head = (cap) => `<caption>${cap}</caption><thead><tr><th scope="col"></th><th scope="col">0</th><th scope="col">0.5</th><th scope="col">1</th><th scope="col">既定</th><th scope="col">メモ</th></tr></thead>`;
-    $("tbl-out").innerHTML = head("表現（← の左）") + "<tbody>" + OUT_ORDER.map((k) => {
-      const t = OUT_TABLE[k], d = OUT_INFO[k].def;
-      return `<tr><th scope="row" class="k-out">${OUT_INFO[k].name}</th><td>${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td><td class="num">${d}</td><td class="memo">${esc(t[3])}</td></tr>`;
-    }).join("") + "</tbody>";
-    $("tbl-in").innerHTML = head("環境（← の右）").replace("<th scope=\"col\">既定</th>", "") + "<tbody>" + IN_TABLE.map((r) =>
-      `<tr><th scope="row" class="k-in">${r[0]}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td class="memo">${esc(r[4])}</td></tr>`
-    ).join("") + "</tbody>";
+    const grpRow = (name, n) => `<tr class="grp"><th scope="colgroup" colspan="${n}">${esc(name)}</th></tr>`;
+    $("tbl-out").innerHTML = head("表現（← の左）") + OUT_GROUPS.flatMap(([big, subs]) => subs.map(([sub, ks]) =>
+      "<tbody>" + grpRow(big + "・" + sub, 6) + ks.map((k) => {
+        const t = OUT_TABLE[k], d = OUT_INFO[k].def;
+        return `<tr><th scope="row" class="k-out">${OUT_INFO[k].name}</th><td>${esc(t[0])}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td><td class="num">${d}</td><td class="memo">${esc(t[3])}</td></tr>`;
+      }).join("") + "</tbody>")).join("");
+    const inRow = Object.fromEntries(IN_TABLE.map((r) => [r[0], r]));
+    $("tbl-in").innerHTML = head("環境（← の右）").replace("<th scope=\"col\">既定</th>", "") + IN_GROUPS.map(([name, how, ws]) =>
+      "<tbody>" + grpRow(name + "（" + how + "）", 5) + ws.map((w) => inRow[w]).filter(Boolean).map((r) =>
+        `<tr><th scope="row" class="k-in">${r[0]}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td class="memo">${esc(r[4])}</td></tr>`
+      ).join("") + "</tbody>").join("");
   }
 
   /* ================= Live values panel ================= */
   const valsEl = $("vals");
   const vrows = {};
+  const firstOf = {};
+  OUT_GROUPS.forEach(([big, subs]) => subs.forEach(([sub, ks]) => (firstOf[ks[0]] = big + "・" + sub)));
   OUT_ORDER.forEach((k) => {
+    if (firstOf[k]) { const h = document.createElement("p"); h.className = "vhead"; h.textContent = firstOf[k]; valsEl.appendChild(h); }
     const r = document.createElement("div"); r.className = "vrow off";
     r.innerHTML = `<span class="nm">${OUT_INFO[k].name}</span><span class="bar"><span></span></span><span class="num">0.00</span><span class="src"></span>`;
     valsEl.appendChild(r);
