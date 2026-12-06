@@ -179,7 +179,15 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 .mic-gain { display: flex; align-items: center; gap: 8px; flex: 1 1 12em; min-width: 0; font-size: 13px; color: var(--muted); }
 .mic-gain input { flex: 1; min-width: 0; accent-color: var(--accent); }
 .mic-gain .num { width: 2.6em; }
-.note { max-width: 68ch; display: grid; gap: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
+.note { display: grid; gap: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
+.note > p { max-width: 68ch; }
+/* 書き方と説明は 2 列に流す（狭いと 1 列） */
+.note-cols { columns: 2 340px; column-gap: 40px; }
+.note-cols > * { margin: 0 0 8px; }
+.note-cols > ol { break-inside: avoid; }
+.note-cols > h2 { break-after: avoid; margin-top: 14px; }
+.note-cols > h2:first-child { margin-top: 0; }
+@media (max-width: 900px) { .note-cols { columns: auto; } }
 .note h2 { margin: 0; font-family: var(--f-display); font-weight: 600; font-size: 20px; letter-spacing: .06em; }
 .note p { margin: 0; }
 .note code { font-family: var(--f-mono); font-size: 14px; background: var(--surface); padding: 1px 5px; border-radius: 3px; }
@@ -327,6 +335,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 
   <section class="note">
     <h2>書き方</h2>
+    <div class="note-cols">
     <ol>
       <li>一行に一つ、<code>表現 ← 環境</code> と書きます。<code>&lt;-</code> や <code>は</code> でもかまいません。</li>
       <li>環境どうしは <code>と</code> でつなぐと平均になります。数値（0〜1）もそのまま書けます。</li>
@@ -335,10 +344,12 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     <p>各行の右端のバーは、その行がいま渡している値です。行番号を押すと、その行だけが動き、ほかの行は止まります（もう一度押すか Esc で戻ります）。</p>
     <p>すべての値は 0 から 1 の間に揃えてから表現に渡します。<code>#</code> から後ろはメモとして読み飛ばします。</p>
     <p>何も書かなければ、何も描かれません。<code>空</code> を書くと空の色が、<code>光</code> を書くと太陽・月が、粒の言葉（粒・粒の色・粒の大きさ・粒の速さ）を一つでも書くと流れに漂う粒が、線の言葉（線の色・速さ・軌跡・向き・方角・渦・太さ・数・乱れ）を一つでも書くと流れが現れます。<code>にじみ</code> と <code>うねり</code>（流れのねじれ・ときどき来る大きな渦）は、線や粒にかかる効果です。書かなかったものは何も起きず、流れは書いたとおりにだけ動きます。色は書いた色のまま描きます。<code>音の明るさ</code>・<code>音の激しさ</code>・<code>音の温度</code>・<code>音色</code>・<code>音の距離</code>・<code>音の懐かしさ</code>・<code>音の進み</code> を書いて「音を鳴らす」を押すと、環境に合わせて音が鳴り続けます（明るさで旋法が、激しさで音の数や和音の速さが、温度で音色の丸さが、音色で笛・木管・弦・金属のような音の種類が、距離で響きと広がりが、懐かしさでテープのような揺れやこもりが、進みで和音が緊張から落ち着きへ向かう流れの強さが変わります）。書かなかった言葉は既定の値で動きます。行を消すと、その部分はゆっくり消えていきます。</p>
+    </div>
     <h2>早見表：数値と見え方</h2>
     <p>表現は 0〜1 の値で見え方が決まります。環境は実際の値を 0〜1 に換算して渡します。数値を直接書くときの目安にしてください（例：<code>空 ← 0.75</code> は夕方6時の空）。</p>
     <div class="tbl-wrap"><table class="tbl" id="tbl-out"></table></div>
     <div class="tbl-wrap"><table class="tbl" id="tbl-in"></table></div>
+    <div class="note-cols">
     <h2>実際の天気について</h2>
     <p>気温・風・風向・雨・雪・雲・湿度は、Open-Meteo の気象データにつなぐと実際の値になります（10分ごとに更新）。claude.ai の中で開いているときは外への通信が止められているので、シミュレーションの値で動きます。このHTMLファイルを自分のブラウザや Raspberry Pi の画面で開くと、そのまま実際の天気に反応します。音量はマイク、照度は照度センサーかカメラにつなげます。</p>
     <h2>マイクについて</h2>
@@ -349,6 +360,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     <p>「展示モード」を押すと、絵だけが画面いっぱいに出ます。Esc かダブルクリックで戻ります。マウスを動かさなければカーソルは消えます。「環境の一言を出す」で、片隅にいまの環境の言葉を出せます。「軽くする」は、ラズパイのような小さなコンピュータ向けに、解像度と線の数を少し下げ、1秒 30 コマで描きます。</p>
     <p>「展示用リンクをコピー」で、いまのコード・天気の場所・マイク・明るさ・表示の設定が入ったリンクができます。このリンクを開くと、すぐ展示モードで始まります。ラズパイでは、このリンクをブラウザのキオスクモードで開くと、電源を入れるだけで展示が始まります。</p>
     <p>風向は「風が吹いてくる方角」で、北が 0、東が 0.25、南が 0.5、西が 0.75 です。<code>方角 ← 風向</code> と書くと、線は風下へ流れます。</p>
+    </div>
   </section>
 </div>
 
