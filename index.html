@@ -349,7 +349,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const view = { show: false, cap: false, lite: false, fs: false, linked: false };   // 展示モードの状態
 
   /* ================= Language: vocabulary ================= */
-  const OUT = { "空の色": "sky", "空": "sky", "光": "orb", "粒": "grain", "粒の色": "gcolor", "粒の大きさ": "gsize", "粒の速さ": "gspeed", "にじみ": "bleed", "うねり": "unr", "山": "mount", "山の色": "mcolor", "地層": "strata", "地平線": "horizon", "砂": "sand", "砂の色": "scolor", "砂の山": "sdunes", "音の明るさ": "sbright", "主音": "skey", "音の激しさ": "sintense", "音の温度": "stemp", "音色": "stimbre", "間": "srest", "音の間": "srest", "静かな時間": "squiet", "ベル": "sbell", "ベルの高さ": "sbellh", "ベルの音色": "sbellt", "音の距離": "sdist", "音の懐かしさ": "snost", "音の進み": "sprog", "和音": "schord", "和音の形": "svoice", "転調": "smod", "ベース": "sbass", "旋律": "smel", "水琴窟": "ssui", "風鈴": "sfurin", "歯切れ": "scrisp", "音の揺れ": "ssway", "風の音": "swind", "水の音": "swater", "波の音": "swave", "雨音": "srain", "線の色": "color", "色": "color", "速さ": "speed", "軌跡": "trail", "向き": "drift", "方角": "heading", "渦": "swirl", "太さ": "width", "数": "count", "乱れ": "turb" };
+  const OUT = { "空の色": "sky", "空": "sky", "光": "orb", "粒": "grain", "粒の色": "gcolor", "粒の大きさ": "gsize", "粒の速さ": "gspeed", "にじみ": "bleed", "うねり": "unr", "山": "mount", "山の色": "mcolor", "地層": "strata", "地平線": "horizon", "砂": "sand", "砂の色": "scolor", "砂の山": "sdunes", "音の明るさ": "sbright", "主音": "skey", "音の激しさ": "sintense", "音の温度": "stemp", "音色": "stimbre", "間": "srest", "音の間": "srest", "静かな時間": "squiet", "ベル": "sbell", "ベルの高さ": "sbellh", "ベルの音色": "sbellt", "音の距離": "sdist", "音の懐かしさ": "snost", "音の進み": "sprog", "和音": "schord", "和音の形": "svoice", "転調": "smod", "ベース": "sbass", "旋律": "smel", "水琴窟": "ssui", "風鈴": "sfurin", "歯切れ": "scrisp", "音の揺れ": "ssway", "風の音": "swind", "水の音": "swater", "波の音": "swave", "雨音": "srain", "ししおどし": "sshishi", "線の色": "color", "色": "color", "速さ": "speed", "軌跡": "trail", "向き": "drift", "方角": "heading", "渦": "swirl", "太さ": "width", "数": "count", "乱れ": "turb" };
   const OUT_INFO = {
     sky:   { name: "空",     def: 0.5,  tip: "空の色（0 深夜 / 0.5 正午）" },
     orb:   { name: "光",     def: 0.5,  tip: "太陽・月の位置（0 深夜 / 0.5 正午）" },
@@ -390,6 +390,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     swind: { name: "風の音", def: 0, tip: "風の音の強さ（0 無風 〜 1 強い風）。ゆっくり大きく、細かく小さく揺れる（1/f ゆらぎ）。強いと、ひゅうと鳴る。風 とつなぐとよい" },
     swater: { name: "水の音", def: 0, tip: "せせらぎの水の多さ（0 鳴らない 〜 1 よく流れる）。小さな泡の音がたくさん集まった音" },
     swave: { name: "波の音", def: 0, tip: "寄せては返す波の大きさ（0 鳴らない 〜 1 大きく速い波）。7〜12 秒ほどで寄せて返す" },
+    sshishi: { name: "ししおどし", def: 0, tip: "竹に水がたまると傾いて水をこぼし、戻るときに石を打って「コン」と鳴る（0 鳴らない 〜 1 よく鳴る）。だいたい同じ間隔で鳴るが、水の流れが揺れるので、早まったり遅れたり、ときどき鳴りそびれたりする" },
     srain: { name: "雨音", def: 0, tip: "雨音の強さ（0 降らない 〜 1 強い雨）。細かい雨粒の音と、ときどき葉に当たる大きな粒。雨 とつなぐとよい" },
     snost: { name: "音の懐かしさ", def: 0, tip: "鳴る音の懐かしさ（0 いま 〜 1 とても懐かしい）。テープの揺れ・こもり・ノイズ・古めの和音の進み方" },
     color: { name: "線の色", def: 0.5,  tip: "色のつながりの中の位置" },
@@ -417,7 +418,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       ["音楽", ["skey", "sbright", "sintense", "stemp", "stimbre", "sdist", "snost", "sprog", "srest", "squiet", "schord", "scrisp", "ssway"]],
       ["モード奏法", ["svoice", "smod", "sbass", "smel"]],
       ["ベル", ["sbell", "sbellh", "sbellt"]],
-      ["自然の音", ["ssui", "sfurin", "swind", "swater", "swave", "srain"]]
+      ["自然の音", ["ssui", "sfurin", "sshishi", "swind", "swater", "swave", "srain"]]
     ]]
   ];
   {
@@ -460,6 +461,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     swind: ["無風", "そよ風（ときどき強まる）", "強い風（ひゅうと鳴る）", "強さは 1/f ゆらぎで揺れる。風の音 と 風鈴 を両方書くと、強い風が来たときに風鈴も鳴る"],
     swater: ["鳴らない", "小川のせせらぎ", "勢いのある流れ", "泡の音は 1 秒に 4〜45 個。多さもゆっくり揺れる"],
     swave: ["鳴らない", "おだやかな波（約 10 秒ごと）", "大きな波（約 7 秒ごと）", "一つ一つの波の大きさと間隔は少しずつ違う。引くときに泡の音が残る"],
+    sshishi: ["鳴らない", "30 秒に一度ほど", "数秒おき", "間隔は水の流れの 1/f ゆらぎで、早まったり遅れたりする。ときどき二度打つ・弱く当たる・傾きかけて戻る。竹の音の高さは主音に合わせる"],
     srain: ["降らない", "しとしと降る", "強い雨", "雨粒の音は 1 秒に 3〜70 個。雨 とつなぐと、本物の雨で降る"],
     snost: ["いまの音", "少し古びた音", "とても懐かしい（テープの揺れ・こもり・かすかなノイズ）", "0.5 より上で、和音が I–vi–IV–V と決まった順に進む"],
     mount: ["低くなだらかな丘（畑の広がる丘陵地のよう）", "ゆるやかな山並み", "高くけわしい峰", "山の言葉（山・山の色・地層・地平線）を一つでも書くと山並みが現れる"],
@@ -512,7 +514,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const IN_LIST = IN_GROUPS.flatMap((g) => g[2]);
   const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "大きさ", "と", "から"];
   // 大きさ n が効く行（音を鳴らす行）
-  const VOL_KEYS = ["schord", "sbell", "smel", "sbass", "ssui", "sfurin", "swind", "swater", "swave", "srain"];
+  const VOL_KEYS = ["schord", "sbell", "smel", "sbass", "ssui", "sfurin", "sshishi", "swind", "swater", "swave", "srain"];
   const COLORS = {
     "青": [210, 65, 50], "水色": [190, 65, 62], "藍": [228, 55, 38], "緑": [140, 45, 45], "黄": [50, 85, 55],
     "金": [42, 70, 50], "橙": [25, 85, 55], "赤": [2, 70, 50], "桃": [335, 65, 70], "紫": [275, 45, 52],
@@ -884,7 +886,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 音の距離   ← 0.55
 ベル       ← 0.08
 `,
-    garden: `# 水の庭：水琴窟が滴り、風が来ると風鈴が鳴る（「音を鳴らす」を押すと音も）
+    garden: `# 水の庭：水琴窟が滴り、風が来ると風鈴が鳴り、ときどきししおどしが鳴る（「音を鳴らす」を押すと音も）
 空         ← 時刻
 光         ← 時刻
 線の色     ← ゆらぎ   水色 … 白
@@ -896,6 +898,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 にじみ     ← 湿度
 水琴窟     ← 0.45
 風鈴       ← 風 と ゆらぎ         # 本物の風と、ゆっくりしたゆらぎで鳴る
+ししおどし ← 0.25                # だいたい 20 秒おきに「コン」
 音の明るさ ← 0.6
 音の激しさ ← 0.08                # 和音はごく静かに、ゆっくり
 音の温度   ← 0.4
@@ -1238,8 +1241,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const VOID = [9, 11, 10];   // 何も書かれていないときの色
   const GRAIN_KEYS = ["grain", "gcolor", "gsize", "gspeed"];   // どれか一つでも書くと粒が現れる
   const BELL_KEYS = ["sbell", "sbellh", "sbellt"];   // ベルだけの言葉
-  const SOUND_KEYS = ["skey", "sbright", "sintense", "stemp", "stimbre", "srest", "squiet", ...BELL_KEYS, "sdist", "snost", "sprog", "schord", "svoice", "smod", "sbass", "smel", "scrisp", "ssway", "ssui", "sfurin", "swind", "swater", "swave", "srain"];   // どれか一つでも書くと音が鳴る（「音を鳴らす」を押したとき）
-  const ORN_KEYS = [...BELL_KEYS, "ssui", "sfurin", "swind", "swater", "swave", "srain"];   // 飾りの音・自然の音の言葉。これだけを書いたときは、和音は鳴らさない
+  const SOUND_KEYS = ["skey", "sbright", "sintense", "stemp", "stimbre", "srest", "squiet", ...BELL_KEYS, "sdist", "snost", "sprog", "schord", "svoice", "smod", "sbass", "smel", "scrisp", "ssway", "ssui", "sfurin", "sshishi", "swind", "swater", "swave", "srain"];   // どれか一つでも書くと音が鳴る（「音を鳴らす」を押したとき）
+  const ORN_KEYS = [...BELL_KEYS, "ssui", "sfurin", "sshishi", "swind", "swater", "swave", "srain"];   // 飾りの音・自然の音の言葉。これだけを書いたときは、和音は鳴らさない
   const LAND_KEYS = ["mount", "mcolor", "strata", "horizon"];   // どれか一つでも書くと山並みが現れる
   const SAND_KEYS = ["sand", "sdunes", "scolor"];                         // どれか一つでも書くと砂が落ちて積もる
   const FLOW_KEYS = OUT_ORDER.filter((k) => k !== "sky" && k !== "orb" && k !== "bleed" && k !== "unr" && !GRAIN_KEYS.includes(k) && !SOUND_KEYS.includes(k) && !LAND_KEYS.includes(k) && !SAND_KEYS.includes(k));
@@ -2188,10 +2191,11 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       const hiss = makeNoise(ac), hissF = ac.createBiquadFilter(), hissG = ac.createGain();
       hissF.type = "bandpass"; hissF.frequency.value = 5000; hissF.Q.value = 0.7; hissG.gain.value = 0;
       hiss.connect(hissF); hissF.connect(hissG); hissG.connect(comp); hiss.start();
-      Object.assign(snd, { on: true, ac, out, comp, mix, lofi, air, dry, wet, pad, padFilter, bell, potIn, clickBuf, wind, waterG, bubbleBus, waveF, waveG, foamG, rainG, rainBus, wobble, wowG, flG, hissG,
+      const shPan = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(); if (shPan.pan) shPan.pan.value = 0.35; shPan.connect(mix);   // ししおどしは庭のいつも同じ場所で鳴る
+      Object.assign(snd, { on: true, ac, out, comp, mix, shBus: () => shPan, lofi, air, dry, wet, pad, padFilter, bell, potIn, clickBuf, wind, waterG, bubbleBus, waveF, waveG, foamG, rainG, rainBus, wobble, wowG, flG, hissG,
         nextBell: ac.currentTime + 1, nextChord: ac.currentTime + 1, nextHush: ac.currentTime + hushGap(), hushEnd: 0, root: rootNow(), degree: 0, prog: 0, waves: null, gaps: [], beat: 0, grid0: 0,
         shift: 0, shiftNext: ac.currentTime + 40, shiftEnd: 0, quartal: false, melQ: [], nextMel: ac.currentTime + 4, motif: null, motifUse: 0, motifMax: 0, melBase: 0,
-        nextDrop: ac.currentTime + 2, dripP: 1, nextGust: ac.currentTime + 3, gustStart: 0, gustEnd: 0, gustAmp: 0, nextStrike: 0,
+        nextDrop: ac.currentTime + 2, dripP: 1, shF: makeFluct([5, 20, 60, 200]), shFill: 0.55, shTh: 1, shDrip: 0, nextGust: ac.currentTime + 3, gustStart: 0, gustEnd: 0, gustAmp: 0, nextStrike: 0,
         natLast: ac.currentTime, waterF: makeFluct(), rainF: makeFluct(), windG: 0, windPrev: 0, nextWave: ac.currentTime + 0.5 });   // 波形は AudioContext ごとに作り直す
       try { localStorage.setItem("soyogi-sound", "1"); } catch (e) {}
       if (ac.state === "suspended") {
@@ -2215,7 +2219,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
           ? `音を鳴らしています（主音：${KEY_NAMES[(snd.root || ROOT) % 12]}${snd.shift ? "（半音上へ転調中）" : ""}・いまの旋法：${modeNow()[0]}・いまは間）。`
           : `音を鳴らしています（主音：${KEY_NAMES[(snd.root || ROOT) % 12]}${snd.shift ? "（半音上へ転調中）" : ""}・いまの旋法：${modeNow()[0]}・和音：${ROMAN[((snd.degree % 7) + 7) % 7]}${snd.quartal ? "（4 度ずつ）" : ""}）。`)
         : `和音は鳴らさず、${ORN_KEYS.filter((k) => program[k]).map((k) => OUT_INFO[k].name).filter((w, i, a) => a.indexOf(w) === i).join("・")}だけを鳴らしています（主音：${KEY_NAMES[(snd.root || ROOT) % 12]}${snd.shift ? "（半音上へ転調中）" : ""}・いまの旋法：${modeNow()[0]}）。`) + (mic.on ? "マイクが鳴らした音も拾うので、ヘッドホンがおすすめです。" : "")
-      : "音を鳴らす準備ができました。音の言葉（主音・音の明るさ・音の激しさ・音の温度・音色・間・静かな時間・ベル・ベルの高さ・ベルの音色・音の距離・音の懐かしさ・音の進み・和音の形・転調・ベース・旋律・歯切れ・水琴窟・風鈴・風の音・水の音・波の音・雨音）を書くと鳴り始めます。";
+      : "音を鳴らす準備ができました。音の言葉（主音・音の明るさ・音の激しさ・音の温度・音色・間・静かな時間・ベル・ベルの高さ・ベルの音色・音の距離・音の懐かしさ・音の進み・和音の形・転調・ベース・旋律・歯切れ・水琴窟・風鈴・ししおどし・風の音・水の音・波の音・雨音）を書くと鳴り始めます。";
   }
   function stopSound() {
     if (!snd.on) return;
@@ -2550,6 +2554,56 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       click(ts, 0.2 * (0.15 + 0.85 * Math.random() ** 2) * volOf("srain"), 2500 * Math.pow(2.8, Math.random()), any(snd.rainBus));
       if (Math.random() < 0.06) leafDrop(ts);
     }
+    shishiTick(t, d, m);
+  }
+  /* ししおどし：竹の筒に水がたまり、いっぱいになると傾いて水をこぼし、戻るときに石を打って「コン」と鳴る。
+     だいたい同じ間隔で鳴るので、耳は「そろそろ来る」と待つ。けれど水の流れが 1/f ゆらぎで揺れるので、早まったり遅れたりし、
+     ときどき二度打つ・弱く当たる・傾きかけて戻る。たまっていく水の音は、筒の中の空気が短くなるにつれて少しずつ高くなる */
+  function shishiTick(t, d, m) {
+    const v = program.sshishi ? clamp(P.sshishi, 0, 1) : 0;
+    if (v < 0.02) { snd.shFill = Math.min(snd.shFill, 0.5); return; }
+    const per = lerp(32, 6, Math.pow(v, 0.8));                  // 流れがいつも通りのときの間隔（秒）
+    const flow = 0.5 + 1.0 * snd.shF(d);                        // 水の流れ：0.5〜1.5 倍に、ゆっくり揺れる
+    snd.shFill += d * flow / per / snd.dens;
+    // たまっていく水：筒に落ちる細い水の音。たまるほど高くなる
+    if (t >= snd.shDrip) {
+      click(t + 0.05, 0.035 * (0.5 + 0.5 * Math.random()) * volOf("sshishi"), lerp(700, 2000, clamp(snd.shFill, 0, 1)) * (0.92 + 0.16 * Math.random()), snd.shBus());
+      snd.shDrip = t + lerp(0.5, 0.18, flow - 0.5) * (0.6 + 0.8 * Math.random());
+    }
+    if (snd.shFill < snd.shTh) return;
+    const t0 = t + 0.05, r = Math.random();
+    if (r < 0.08) { spill(t0, 0.3); snd.shTh += 0.08 + 0.1 * Math.random(); return; }   // 傾きかけて戻る：少しこぼれるだけで、もう少しあとに来る
+    snd.shFill = 0; snd.shTh = 0.93 + 0.14 * Math.random();
+    spill(t0, 1);
+    const hit = t0 + 0.45 + 0.25 * Math.random();              // 水をこぼして戻り、石を打つ
+    if (r < 0.18) knock(hit, 0.15, m);                          // 弱く当たる（来ると思った音が、来ない）
+    else {
+      knock(hit, 0.8 + 0.2 * Math.random(), m);
+      if (r < 0.28) knock(hit + 0.12 + 0.08 * Math.random(), 0.3, m);   // 跳ね返って、もう一度
+    }
+  }
+  // 筒から水がこぼれる音：短い水音がいくつか続いて消える
+  function spill(t0, a) {
+    const n = Math.round(lerp(2, 9, a));
+    for (let i = 0; i < n; i++) {
+      const ts = t0 + Math.random() * 0.35 * a, k = 1 - (ts - t0) / 0.4;
+      click(ts, 0.07 * a * Math.max(0.15, k) * (0.4 + 0.6 * Math.random()) * volOf("sshishi"), 1200 * Math.pow(2.5, Math.random()), snd.shBus());
+    }
+  }
+  // 竹が石を打つ「コン」：うつろな竹の響き（音の高さは主音）と、竹の割れたような倍音、石の短い低い音
+  function knock(t, a, m) {
+    const ac = snd.ac, out = snd.shBus();
+    let midi = snd.root || ROOT;
+    while (midi < 64) midi += 12;
+    while (midi > 75) midi -= 12;
+    const f = mtof(midi), A = 0.16 * a * volOf("sshishi"), dec = lerp(0.45, 0.25, m.crisp);
+    [[1, 1, dec], [2.71, 0.35, dec * 0.25], [0.31, 0.5, 0.07]].forEach(([rt, amp, dd]) => {
+      const o = voice("sine", f * rt), g = ac.createGain();
+      o.frequency.setValueAtTime(f * rt * 1.04, t); o.frequency.exponentialRampToValueAtTime(f * rt, t + 0.02);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(A * amp, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0003, t + dd);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dd + 0.05);
+    });
+    click(t, A * 0.9, 2200, out);
   }
   // 泡の音：短く、高さがすっと上がる。流れが多いほど、低い音の大きな泡も増える
   function bubble(ts, v) {
