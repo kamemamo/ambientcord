@@ -2126,8 +2126,17 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     // 音の揺れ：息（大きさと多さ）と色（明るさ）は数秒〜数分の 1/f ゆらぎ。dens は次の音までの間に掛ける数（息が満ちると短く）
     breathF: makeFluct([4, 15, 50, 160]), tintF: makeFluct([6, 22, 70, 200]), breath: 0.5, tint: 0.5, swell: 0, dens: 1, lastT: null,
     vs: { chord: makeVoss(), bell: makeVoss(), bellH: makeVoss(), pan: makeVoss(), horn: makeVoss(), drop: makeVoss(), bass: makeVoss() } };
-  function setS(text, kind) { const el = $("snd-status"); el.hidden = !text; el.textContent = text || ""; el.className = "wx-status" + (kind ? " " + kind : ""); }
-  function sndUI() { const b = $("snd-btn"); b.textContent = snd.on ? "音を止める" : "音を鳴らす"; b.setAttribute("aria-pressed", snd.on ? "true" : "false"); }
+  function setS(text, kind) {
+    const el = $("snd-status"); el.hidden = !text; el.textContent = text || ""; el.className = "wx-status" + (kind ? " " + kind : "");
+    sndRelay(text, kind);
+  }
+  function sndUI() { const b = $("snd-btn"); b.textContent = snd.on ? "音を止める" : "音を鳴らす"; b.setAttribute("aria-pressed", snd.on ? "true" : "false"); sndRelay(); }
+  // 別の画面で展示しているとき：音は展示の画面で鳴るので、その状態を編集の画面（プログラムを書いている窓）に知らせる
+  let sndLast = { text: "", kind: "" };
+  function sndRelay(text, kind) {
+    if (text !== undefined) sndLast = { text: text || "", kind: kind || "" };
+    if (view.linked && live.ch) live.ch.postMessage({ type: "snd", on: snd.on, text: sndLast.text, kind: sndLast.kind });
+  }
   function modeNow() { return MODES[Math.round(clamp(P.sbright, 0, 1) * (MODES.length - 1))]; }
   function noteOf(mode, degree, octave) {   // 旋法の何番目の音か → MIDI 番号
     const n = mode.length, d = ((degree % n) + n) % n;
@@ -2283,7 +2292,11 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     setS("");
     sndUI();
   }
-  $("snd-btn").addEventListener("click", () => (snd.on ? stopSound() : startSound(false)));
+  $("snd-btn").addEventListener("click", () => {
+    // 別の画面で展示しているときは、展示の画面の音を鳴らしたり止めたりする（二つの窓で二重に鳴らさない）
+    if (!view.linked && live.win && !live.win.closed && !snd.on) { live.ch && live.ch.postMessage({ type: "sound", on: !(live.snd && live.snd.on) }); return; }
+    snd.on ? stopSound() : startSound(false);
+  });
 
   // 音ごとの大きさ：行の「大きさ n」（書かないときは 1）
   const volOf = (k) => (program[k] && program[k].vol != null ? program[k].vol : 1);
@@ -2940,12 +2953,23 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     }
     if (view.linked && m.type === "close") window.close();
     if (!view.linked && m.type === "hello") sendLive();
+    if (!view.linked && m.type === "snd" && live.win && !live.win.closed && !snd.on) showRemoteSnd(m);
+    if (view.linked && m.type === "sound") (m.on ? startSound(false) : stopSound());   // 編集の画面の「音を鳴らす」から
     if (!view.linked && m.type === "fullres") {   // 展示の窓が全画面になれたかの返事
       const st = $("link-status"); st.hidden = false;
       st.className = "wx-status" + (m.res === "ok" ? "" : " err");
       st.textContent = m.res === "ok" ? "展示の画面を全画面にしました。" : "展示の画面を全画面にできませんでした（" + m.res + "・操作の受け渡し：" + m.act + "）。展示の窓を一度クリックしてください。";
     }   // 開いたばかりの展示の画面に、いまのコードを渡す
   };
+  // 展示の画面の音の状態を、編集の画面の「音を鳴らす」の下に出す
+  function showRemoteSnd(m) {
+    live.snd = m;
+    const el = $("snd-status"), b = $("snd-btn");
+    el.hidden = false;
+    el.className = "wx-status" + (m.kind ? " " + m.kind : "");
+    el.textContent = "展示の画面：" + (m.on ? (m.text || "音を鳴らしています。") : "音は止まっています。「音を鳴らす」を押すと、展示の画面で鳴ります。");
+    b.textContent = m.on ? "音を止める" : "音を鳴らす"; b.setAttribute("aria-pressed", m.on ? "true" : "false");
+  }
   async function screenPerm() {
     // 画面の配置を知る許可（Window Management API）。"granted" / "prompt" / "denied" / "none"
     if (!("getScreenDetails" in window)) return "none";
@@ -2965,7 +2989,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     $("btn-screen-fs").hidden = !on;
     $("btn-screen").setAttribute("aria-pressed", String(on));
     if (!on && live.win) {
-      live.win = null; clearInterval(live.timer);
+      live.win = null; live.snd = null; clearInterval(live.timer);
+      setS(""); sndUI();   // 展示の画面の音の状態を消して、ボタンをこの画面の音に戻す
       const st = $("link-status"); st.hidden = false; st.className = "wx-status"; st.textContent = "展示の画面を閉じました。";
     }
   }
