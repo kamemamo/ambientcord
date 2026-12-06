@@ -282,6 +282,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         <button class="btn" type="button" data-preset="ku">十七音</button>
         <button class="btn" type="button" data-preset="orbit">複素の軌道</button>
         <button class="btn" type="button" data-preset="palm">手のひら</button>
+        <button class="btn" type="button" data-preset="cloud">低い雲</button>
         <button class="btn" type="button" id="btn-copy">コピー</button>
       </div>
     </section>
@@ -1039,6 +1040,29 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 水琴窟     ← ボタン                 # 押しているあいだ、水滴が落ちる
 音の激しさ ← 0.2
 音の距離   ← 0.5
+`,
+    cloud: `# 低い雲：雲が厚いほど、音が重く低く響く。低い音は息に合わせて満ち引きする（「音を鳴らす」を押す。ヘッドホンだといちばん低いところまで聞こえる）
+空         ← 時刻
+光         ← 時刻
+山         ← 0.6
+山の色     ← 雲   藍 … 灰
+地平線     ← 0.2
+線の色     ← 雲   藍 … 灰
+速さ       ← 0.12
+軌跡       ← 0.85
+太さ       ← 0.4
+数         ← 0.35
+方角       ← 風向
+向き       ← 風 × 0.5
+うねり     ← 0.3
+音の重さ   ← 雲 × 0.5 + 0.4        # 晴れで 0.4、厚い雲で 0.9
+音の明るさ ← 0.4                   # ドリア：暗いけれど少し開いた響き
+音の温度   ← 0.75                  # 丸くあたたかい音
+和音の形   ← 0.6                   # 4 度ずつの開いた和音が多め
+ベース     ← 0.6                   # 低いところで呼びかける
+音の揺れ   ← 0.7                   # 大きく満ち引きする
+音の激しさ ← 0.15
+音の距離   ← 0.45
 `,
     tide: `# 満ち引き：音全体が、風や波のようにゆっくり満ちて、引いていく（「音を鳴らす」を押すと音も）
 空         ← 時刻
