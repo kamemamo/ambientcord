@@ -93,13 +93,14 @@ void loop() {
   lastSend = now;
 
   // 傾き：重力の向きから、左右に倒した角度を求める
+  // 画面を上にして文字が読める向きで、右の端を下げるとプラス（実機で確かめた向き）
   float ax = 0, ay = 0, az = 0, gx = 0, gy = 0, gz = 0;
   if (M5.Imu.update()) {
     auto d = M5.Imu.getImuData();
     ax = d.accel.x; ay = d.accel.y; az = d.accel.z;
     gx = d.gyro.x; gy = d.gyro.y; gz = d.gyro.z;
   }
-  float tilt = atan2f(ax, sqrtf(ay * ay + az * az)) * 180.0f / (float)M_PI;
+  float tilt = -atan2f(ax, sqrtf(ay * ay + az * az)) * 180.0f / (float)M_PI;
 
   // 揺れ：回る速さ（度/秒）の大きさ。振るとすぐ上がり、止めるとゆっくり下がる
   float g = sqrtf(gx * gx + gy * gy + gz * gz);
