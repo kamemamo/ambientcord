@@ -390,7 +390,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ssway: { name: "音の揺れ", def: 0.5, tip: "音全体が、風や波のようにゆっくり揺れる大きさ（0 揺れない 〜 1 大きく揺れる）。数秒〜数分の 1/f ゆらぎで、音が少し大きく・明るく・多くなったり、引いたりする" },
     sfrac: { name: "入れ子", def: 0, tip: "ベルの音を、同じ形の入れ子にする（0 入れ子にしない 〜 1 はっきり入れ子）。4 音の上がり下がりと長短の形が、4 音・16 音・64 音のまとまりでも同じ形をくり返す（フラクタル）。長いまとまりは明るさにも効く。フラクタル と書いてもよい" },
     sku: { name: "句", def: 0, tip: "笛のような音が、俳句のように 5 音・7 音・5 音で歌い、長く休む（0 歌わない 〜 1 よく歌う）。上の 5 音か中の 7 音のあとで「切れ」て長めに休み、ときどき字余りになる。休む長さは素数の秒。俳句 と書いてもよい" },
-    sprime: { name: "素数", def: 0, tip: "11・13・17・19・23・29・31 秒の素数の長さでくり返す音の輪を重ねる（0 鳴らない 〜 1 輪が 7 つ）。輪ごとに決まった音が決まった場所で鳴る。素数どうしは割り切れないので、重なり方は二度と同じにならず、二つの輪がそろうのは 11×13 秒に一度のように、まれになる" },
+    sprime: { name: "素数", def: 0, tip: "11・13・17・19・23・29・31 秒の素数の長さでくり返す音の輪を重ねる（0 鳴らない 〜 1 輪が 7 つ）。輪ごとに決まった音が決まった場所で鳴る。素数どうしは割り切れないので、重なり方は二度と同じにならず、二つの輪がそろうのは 11×13 秒に一度のように、まれになる。行の終わりに 倍音 と書くと、11 秒の輪は主音の 11 番目の倍音、13 秒の輪は 13 番目の倍音…を鳴らす" },
     scrisp: { name: "歯切れ", def: 0, tip: "音の立ち上がりと切れ（0 やわらかくつながる 〜 1 歯切れよく、はっきり立ち上がってすっと切れる）。すべての音に効く" },
     ssui: { name: "水琴窟", def: 0, tip: "地中の甕に落ちる水滴の響き。音の高さは旋法に合わせる（0 鳴らない 〜 1 よく滴る）。書くと、ベル を書かないかぎりベルは鳴らない" },
     sfurin: { name: "風鈴", def: 0, tip: "風鈴に当たる風の強さ（0 鳴らない 〜 1 よく鳴る）。風が吹いたときだけ、ひとかたまりに鳴る。風 とつなぐと、本物の風で鳴る" },
@@ -465,7 +465,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ssway: ["揺れない（いつも同じ大きさ・多さ）", "ほどよく揺れる", "大きく揺れる", "数秒〜数分のゆっくりした 1/f ゆらぎで、音の大きさ（±2 dB ほど）・明るさ・音の多さがいっしょに満ち引きする。一音ごとの強さ・高さ・左右も、前の音とゆるくつながった 1/f の列から選ぶ（これは値によらない）"],
     sfrac: ["入れ子にしない（ベルは 1/f の列で選ぶ）", "形がうっすら聞こえる", "はっきり入れ子", "n 番目の音の高さは、n を 4 進数で書いたときの各桁に対応する形の値を足したもの。4 音ごとに少し、16 音ごとにもう少し、64 音ごとに長く休む。256 音ごとに、半分の確率で新しい形になる。ベルが鳴っているときに効く"],
     sku: ["歌わない", "ときどき一句", "よく歌う", "一句のあとの余白は素数の秒（およそ 53 秒 〜 11 秒）。一句を歌っているあいだ、ベルと旋律は待つ。高さは鳴らす直前に旋法から決め、最後の音は主音か 5 度に落ち着く"],
-    sprime: ["鳴らない", "輪が 4 つ（11・13・17・19 秒）", "輪が 7 つ（31 秒まで）", "音はいつも整数の秒に鳴る。二つの輪がそろうのは p×q 秒に一度（11 と 13 なら 143 秒）、5 つの輪が全部そろうのは約 12 日に一度"],
+    sprime: ["鳴らない", "輪が 4 つ（11・13・17・19 秒）", "輪が 7 つ（31 秒まで）", "行の終わりに 倍音 と書くと、p 秒の輪が主音の p 番目の倍音を鳴らす（旋法の外の、澄んだ不思議な高さ。和音 ← 0 と合う）。音はいつも整数の秒に鳴る。二つの輪がそろうのは p×q 秒に一度（11 と 13 なら 143 秒）、5 つの輪が全部そろうのは約 12 日に一度"],
     scrisp: ["やわらかくつながる（いままでの音）", "輪郭がはっきりする", "歯切れよく、はっきり立ち上がり、すっと切れる", "和音は頭をはっきり出して少し引き、音のあいだにすき間を作る。残響も短めになる。旋律とベースは短く切り、ベル・水滴・風鈴は余韻が短くなる"],
     ssui: ["鳴らない", "数秒に一滴ほど", "ぽたぽたと続く", "ときどき二滴続けて落ち、ときどき長く止まる。和音の音を中心に、高い音域で響く。0.02 より小さいと鳴らない"],
     sfurin: ["鳴らない（無風）", "ときどき風が来て鳴る", "風が強く、よく鳴る", "風鈴は 2 つ（主音の 5 度と主音、高い音域）。どの旋法でもぶつからない音。風 とつなぐとよい"],
@@ -523,7 +523,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ["光", "カメラをつなぐ", ["照度", "赤み", "緑み", "青み"]]
   ];
   const IN_LIST = IN_GROUPS.flatMap((g) => g[2]);
-  const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "大きさ", "と", "から"];
+  const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "大きさ", "倍音", "と", "から"];
   // 大きさ n が効く行（音を鳴らす行）
   const VOL_KEYS = ["schord", "sbell", "smel", "sbass", "sku", "sprime", "ssui", "sfurin", "sshishi", "swind", "swater", "swave", "srain"];
   const COLORS = {
@@ -602,7 +602,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     };
     try {
       // sources（音の行は「大きさ n」だけでもよい。そのときの値は既定の値）
-      if (peek() && peek().k === "mod" && peek().w === "大きさ") b.sources.push({ num: OUT_INFO[out].def });
+      if (peek() && peek().k === "mod" && (peek().w === "大きさ" || peek().w === "倍音")) b.sources.push({ num: OUT_INFO[out].def });
       else for (;;) {
         const tk = toks[i];
         if (!tk) throw new Error("「と」の後ろに環境を書いてください");
@@ -622,6 +622,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
           else if (tk.w === "段階") { const n = needNum("段階"); if (n < 2) throw new Error("段階 は 2 以上にしてください"); b.mods.push({ op: "step", n: Math.round(n) }); }
           else if (tk.w === "近く") { b.radius = clamp(needNum("近く"), 3, 100); if (out !== "swirl") b.warns.push("近く は 渦 のときだけ効きます"); }
           else if (tk.w === "大きさ") { b.vol = clamp(needNum("大きさ"), 0, 2); if (!VOL_KEYS.includes(out)) b.warns.push("大きさ は 音を鳴らす行（和音・ベル・旋律・ベース・句・素数・水琴窟・風鈴・ししおどし・風の音・水の音・波の音・雨音）のときだけ効きます"); }
+          else if (tk.w === "倍音") { b.harm = true; if (out !== "sprime") b.warns.push("倍音 は 素数 のときだけ効きます"); }
           else if (tk.w === "と") throw new Error("「と」は環境どうしをつなぐときに使います");
           else if (tk.w === "なじむ") { const n = peek() && peek().k === "num" ? toks[i++].v : 60; b.mods.push({ op: "fit", sec: clamp(n, 5, 600), lo: null, hi: null }); }
           else throw new Error("「から」は 青 から 橙 のように色をつなぐときに使います");
@@ -1022,7 +1023,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   // [見出し, [[小見出し, 補足, 言葉の一覧], …]]。小見出しが空なら一段だけ
   const VG = [
     ["表現（← の左）", OUT_GROUPS.flatMap(([big, subs]) => subs.map(([sub, ks]) => [big + "・" + sub, "", ks.map((k) => [OUT_INFO[k].name, "out", OUT_INFO[k].tip])]))],
-    ["つなぎ・調整", [["", "", [["←", "mod"], ["と", "mod"], ["反転", "mod"], ["ゆっくり", "mod"], ["なじむ", "mod"], ["×", "mod"], ["+", "mod"], ["段階", "mod"], ["近く", "mod"], ["大きさ", "mod"], ["…", "mod"]]]]],
+    ["つなぎ・調整", [["", "", [["←", "mod"], ["と", "mod"], ["反転", "mod"], ["ゆっくり", "mod"], ["なじむ", "mod"], ["×", "mod"], ["+", "mod"], ["段階", "mod"], ["近く", "mod"], ["大きさ", "mod"], ["倍音", "mod"], ["…", "mod"]]]]],
     ["環境（← の右）", IN_GROUPS.map(([name, how, ws]) => [name, how, ws.map((w) => [w, "in"])])],
     ["色", [["", "", Object.keys(COLORS).map((w) => [w, "col"])]]]
   ];
@@ -2815,21 +2816,31 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       snd.prEpoch = Math.ceil(t);
       snd.prRings = PR_P.map((p, i) => ({ p, o: 1 + Math.floor(Math.random() * p), deg: PR_DEG[i], pan: PR_PAN[i], vel: 0.85 + 0.3 * Math.random(), next: null }));
     }
-    const n = Math.max(1, Math.round(lerp(1, 7, v)));
+    const n = Math.max(1, Math.round(lerp(1, 7, v))), harm = !!program.sprime.harm;
     snd.prRings.forEach((r, i) => {
       if (r.next == null || r.next < t - 0.05) r.next = snd.prEpoch + r.o + Math.max(0, Math.ceil((t - snd.prEpoch - r.o) / r.p)) * r.p;
-      if (r.next < t + 0.25) { if (i < n) playPrime(Math.max(t, r.next), noteOf(mode, r.deg, 0), r.pan, r.vel, m); r.next += r.p; }
+      if (r.next < t + 0.25) { if (i < n) playPrime(Math.max(t, r.next), harm ? primeHarm(r.p, noteOf(mode, r.deg, 0)) : mtof(noteOf(mode, r.deg, 0)), r.pan, r.vel, m, harm); r.next += r.p; }
     });
   }
-  // 素数の輪の音：やわらかく打って長く消えていく、鍵盤のような音（輪ごとにいつも同じ音）
-  function playPrime(ts, midi, panV, vel, m) {
-    const ac = snd.ac, f = mtof(midi), v = 0.06 * vel * volOf("sprime");
+  /* 素数の倍音：p 秒の輪は、主音の p 番目の倍音を鳴らす。11 番目はファとファ♯のあいだ、13 番目はラ♭とラのあいだのように、
+     ピアノの鍵盤のあいだに落ちる高さ。同じ基音の倍音どうしなので、重なってもうならず澄んでいる。
+     オクターブだけ動かして、その輪のふだんの高さ（near の MIDI）にいちばん近いところで鳴らす */
+  function primeHarm(p, near) {
+    const f0 = mtof(snd.root || ROOT) / 4, target = mtof(near);
+    let f = f0 * p;
+    while (f > target * Math.SQRT2) f /= 2;
+    while (f < target / Math.SQRT2) f *= 2;
+    return f;
+  }
+  // 素数の輪の音：やわらかく打って長く消えていく、鍵盤のような音（輪ごとにいつも同じ音）。倍音のときは、上の倍音もちょうど整数倍にして濁りを足さない
+  function playPrime(ts, f, panV, vel, m, harm) {
+    const ac = snd.ac, v = 0.06 * vel * volOf("sprime");
     if (v < 1e-5) return;
     const dec = lerp(6, 3, m.inten) * (1 + m.dist * 0.4) * lerp(1, 0.5, m.crisp), atk = (0.012 + m.dist * 0.04) * lerp(1, 0.4, m.crisp);
     const pan = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
     if (pan.pan) pan.pan.value = panV;
     pan.connect(snd.mix);
-    [[1, 1, dec], [2, 0.12, dec * 0.5], [4.01, 0.05 * lerp(1, 0.3, m.temp), dec * 0.2]].forEach(([r, a, d]) => {
+    [[1, 1, dec], [2, 0.12, dec * 0.5], [harm ? 4 : 4.01, 0.05 * lerp(1, 0.3, m.temp), dec * 0.2]].forEach(([r, a, d]) => {
       const o = voice("sine", f * r), g = ac.createGain();
       g.gain.setValueAtTime(0, ts); g.gain.linearRampToValueAtTime(v * a, ts + atk); g.gain.exponentialRampToValueAtTime(0.0003, ts + d);
       o.connect(g); g.connect(pan); o.start(ts); o.stop(ts + d + 0.1);
