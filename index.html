@@ -408,7 +408,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     schord: { name: "和音", def: 1, tip: "和音の大きさ（0 鳴らさない 〜 1 いつも通り）。和音を鳴らさずに、旋律や自然の音だけを鳴らすときにも使う" },
     svoice: { name: "和音の形", def: 0, tip: "和音の積み方（0 3 度ずつ：ふつうの和音 〜 1 4 度ずつ：開いた、どこにも落ち着かない響き）。4 度ずつのときは、旋法に長く留まり、和音を 1 段ずつ平行に動かす" },
     smod: { name: "転調", def: 0, tip: "ときどき旋法ごと半音上がり、しばらくして戻る（0 動かない 〜 1 よく移る）" },
-    sbass: { name: "ベース", def: 0, tip: "ベースの短い呼びかけと、和音の 2 回の応え（0 鳴らない 〜 1 よく呼びかける）" },
+    sbass: { name: "ベース", def: 0, tip: "ベースの短い呼びかけと、和音の 2 回の応え（0 鳴らない 〜 1 よく呼びかける）。行の終わりに 歩く と書くと、次の和音の根音へ音階を歩いて向かい、くり返す と書くと、短い音型を和音に合わせてくり返す" },
     spedal: { name: "保続音", def: 0, tip: "上で和音が変わっても、低い主音がひとつ鳴り続ける（0 鳴らない 〜 1 ほとんどいつもいる）。ずっと同じ大きさではなく、数十秒かけてふくらんだりしぼんだりし、ときどき消える。静かな時間には消え、残響はかけない。行の終わりに 五度 と書くと、5 度上の音も重ねる" },
     smel: { name: "旋律", def: 0, tip: "短い動機を繰り返し、少しずつ変えていく旋律。ミュートをつけたトランペットのような、こもった音（0 鳴らない 〜 1 よく歌う）" },
     ssway: { name: "音の揺れ", def: 0.5, tip: "音全体が、風や波のようにゆっくり揺れる大きさ（0 揺れない 〜 1 大きく揺れる）。数秒〜数分の 1/f ゆらぎで、音が少し大きく・明るく・多くなったり、引いたりする" },
@@ -486,7 +486,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     schord: ["鳴らさない（和音の動きは続き、旋律や水滴は和音の音を選ぶ）", "半分ほどの大きさ", "いつも通り（既定）", "書くと音が鳴り始める。大きさ n も使える"],
     svoice: ["3 度ずつ（いままでの和音）", "半分ほどの和音が 4 度ずつ", "4 度ずつ（開いた響き。旋法に長く留まる）", "4 度ずつの和音は、4 度を 3 つ重ねて、いちばん上に 3 度を足した 5 つの音"],
     smod: ["動かない", "数分に一度ほど半音上がる", "よく半音上がる", "上がっているのは 25〜60 秒。和音の区切りで移る。音の状態の表示の主音も変わる"],
-    sbass: ["鳴らない", "ときどき呼びかける", "和音ごとに呼びかける", "呼びかけない和音でも、ときどき根音を短く弾く。90 Hz より低い音は鳴らさない。間 を書いているときは呼びかけない"],
+    sbass: ["鳴らない", "ときどき呼びかける", "和音ごとに呼びかける", "呼びかけない和音でも、ときどき根音を短く弾く。90 Hz より低い音は鳴らさない。間 を書いているときは呼びかけない。行の終わりに 歩く で、次の和音の根音へ歩く（最後は半音か 1 段となりから入る）。くり返す で、1〜2 小節の音型を和音に合わせてくり返し、ときどき少し変える"],
     spedal: ["鳴らない", "半分くらいの時間、低く鳴っている", "ほとんどいつも鳴っている（それでも満ち引きする）", "高さは主音の 1 オクターブ下（レなら 73 Hz）。音の重さ が 0.5 より上で、もう 1 オクターブ下。転調で主音が移ると、いったん消えてから移る。五度 で 5 度上を重ねる"],
     smel: ["鳴らない", "ときどき歌う", "よく歌う", "同じ動機を 2〜4 回、少しずつ変えて繰り返したら、新しい動機に移る。テンポは 音の激しさ、こもり方は 音の温度 で変わる"],
     ssway: ["揺れない（いつも同じ大きさ・多さ）", "ほどよく揺れる", "大きく揺れる", "数秒〜数分のゆっくりした 1/f ゆらぎで、音の大きさ（±2 dB ほど）・明るさ・音の多さがいっしょに満ち引きする。一音ごとの強さ・高さ・左右も、前の音とゆるくつながった 1/f の列から選ぶ（これは値によらない）"],
@@ -557,7 +557,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ["センサー", "センサーをつなぐ", ["傾き", "揺れ", "ボタン", "距離"]]
   ];
   const IN_LIST = IN_GROUPS.flatMap((g) => g[2]);
-  const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "大きさ", "倍音", "五度", "と", "から"];
+  const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "大きさ", "倍音", "五度", "歩く", "くり返す", "繰り返す", "と", "から"];
   // 大きさ n が効く行（音を鳴らす行）
   const VOL_KEYS = ["schord", "sbell", "smel", "sbass", "spedal", "sku", "sprime", "sorbit", "ssui", "sfurin", "sshishi", "swind", "swater", "swave", "srain"];
   const COLORS = {
@@ -636,7 +636,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     };
     try {
       // sources（音の行は「大きさ n」だけでもよい。そのときの値は既定の値）
-      if (peek() && peek().k === "mod" && (peek().w === "大きさ" || peek().w === "倍音" || peek().w === "五度")) b.sources.push({ num: OUT_INFO[out].def });
+      if (peek() && peek().k === "mod" && (peek().w === "大きさ" || peek().w === "倍音" || peek().w === "五度" || peek().w === "歩く" || peek().w === "くり返す" || peek().w === "繰り返す")) b.sources.push({ num: OUT_INFO[out].def });
       else for (;;) {
         const tk = toks[i];
         if (!tk) throw new Error("「と」の後ろに環境を書いてください");
@@ -656,6 +656,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
           else if (tk.w === "段階") { const n = needNum("段階"); if (n < 2) throw new Error("段階 は 2 以上にしてください"); b.mods.push({ op: "step", n: Math.round(n) }); }
           else if (tk.w === "近く") { b.radius = clamp(needNum("近く"), 3, 100); if (out !== "swirl") b.warns.push("近く は 渦 のときだけ効きます"); }
           else if (tk.w === "大きさ") { b.vol = clamp(needNum("大きさ"), 0, 2); if (!VOL_KEYS.includes(out)) b.warns.push("大きさ は 音を鳴らす行（和音・ベル・旋律・ベース・保続音・句・素数・軌道・水琴窟・風鈴・ししおどし・風の音・水の音・波の音・雨音）のときだけ効きます"); }
+          else if (tk.w === "歩く" || tk.w === "くり返す" || tk.w === "繰り返す") { b.motion = tk.w === "歩く" ? "walk" : "ostinato"; if (out !== "sbass") b.warns.push(`${tk.w} は ベース のときだけ効きます`); }
           else if (tk.w === "五度") { b.fifth = true; if (out !== "spedal") b.warns.push("五度 は 保続音 のときだけ効きます"); }
           else if (tk.w === "倍音") { b.harm = true; if (out !== "sprime") b.warns.push("倍音 は 素数 のときだけ効きます"); }
           else if (tk.w === "と") throw new Error("「と」は環境どうしをつなぐときに使います");
@@ -1117,7 +1118,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   // [見出し, [[小見出し, 補足, 言葉の一覧], …]]。小見出しが空なら一段だけ
   const VG = [
     ["表現（← の左）", OUT_GROUPS.flatMap(([big, subs]) => subs.map(([sub, ks]) => [big + "・" + sub, "", ks.map((k) => [OUT_INFO[k].name, "out", OUT_INFO[k].tip])]))],
-    ["つなぎ・調整", [["", "", [["←", "mod"], ["と", "mod"], ["反転", "mod"], ["ゆっくり", "mod"], ["なじむ", "mod"], ["×", "mod"], ["+", "mod"], ["段階", "mod"], ["近く", "mod"], ["大きさ", "mod"], ["倍音", "mod"], ["五度", "mod"], ["…", "mod"]]]]],
+    ["つなぎ・調整", [["", "", [["←", "mod"], ["と", "mod"], ["反転", "mod"], ["ゆっくり", "mod"], ["なじむ", "mod"], ["×", "mod"], ["+", "mod"], ["段階", "mod"], ["近く", "mod"], ["大きさ", "mod"], ["倍音", "mod"], ["五度", "mod"], ["歩く", "mod"], ["くり返す", "mod"], ["…", "mod"]]]]],
     ["環境（← の右）", IN_GROUPS.map(([name, how, ws]) => [name, how, ws.map((w) => [w, "in"])])],
     ["色", [["", "", Object.keys(COLORS).map((w) => [w, "col"])]]]
   ];
@@ -2390,7 +2391,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       const shPan = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(); if (shPan.pan) shPan.pan.value = 0.35; shPan.connect(mix);   // ししおどしは庭のいつも同じ場所で鳴る
       Object.assign(snd, { on: true, ac, out, comp, mix, shBus: () => shPan, lowcut, revHp, pedG, pedHp, ped: null, pedF: makeFluct([8, 25, 70, 200]), lofi, air, dry, wet, pad, padFilter, bell, potIn, clickBuf, wind, waterG, bubbleBus, waveF, waveG, foamG, rainG, rainBus, wobble, wowG, flG, hissG,
         nextBell: ac.currentTime + 1, nextChord: ac.currentTime + 1, nextHush: ac.currentTime + hushGap(), hushEnd: 0, root: rootNow(), degree: 0, prog: 0, waves: null, gaps: [], beat: 0, grid0: 0,
-        shift: 0, shiftNext: ac.currentTime + 40, shiftEnd: 0, quartal: false, melQ: [], nextMel: ac.currentTime + 4, kuQ: [], nextKu: ac.currentTime + 3, kuEnd: 0, prRings: null, prEpoch: 0, ob: null, nextOrb: ac.currentTime + 2, motif: null, motifUse: 0, motifMax: 0, melBase: 0,
+        shift: 0, shiftNext: ac.currentTime + 40, shiftEnd: 0, quartal: false, melQ: [], nextMel: ac.currentTime + 4, kuQ: [], nextKu: ac.currentTime + 3, kuEnd: 0, prRings: null, nextPick: null, bassLand: 0, osti: null, prEpoch: 0, ob: null, nextOrb: ac.currentTime + 2, motif: null, motifUse: 0, motifMax: 0, melBase: 0,
         nextDrop: ac.currentTime + 2, dripP: 1, fr: null, frTint: 0, shF: makeFluct([5, 20, 60, 200]), shFill: 0.55, shTh: 1, shDrip: 0, nextGust: ac.currentTime + 3, gustStart: 0, gustEnd: 0, gustAmp: 0, nextStrike: 0,
         natLast: ac.currentTime, waterF: makeFluct(), rainF: makeFluct(), windG: 0, windPrev: 0, nextWave: ac.currentTime + 0.5 });   // 波形は AudioContext ごとに作り直す
       try { localStorage.setItem("soyogi-sound", "1"); } catch (e) {}
@@ -2483,6 +2484,13 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     4: [[0, 0.80], [5, 0.20]],                         // Ⅴ → Ⅰ・Ⅵ
     2: [[5, 0.60], [3, 0.40]]                          // Ⅲ → Ⅵ・Ⅳ
   };
+  // 次の和音の段を選ぶ → [段, 4 度ずつか]
+  function pickDegree(m, prev) {
+    if (Math.random() < m.voicing) return [MODAL_MOVES[Math.floor(Math.random() * MODAL_MOVES.length)], true];   // 和音の形：値の割合で 4 度ずつの和音にする
+    if (m.nost > 0.5) { const d = OLD_PROGRESSION[snd.prog % OLD_PROGRESSION.length]; snd.prog++; return [d, false]; }
+    if (Math.random() < m.prog) return [pick(FUNCTIONAL[prev] || FUNCTIONAL[0]), false];   // 進みが強いほど、流れに沿って選ぶ
+    return [DEGREE_MOVES[Math.floor(Math.random() * DEGREE_MOVES.length)], false];       // それ以外は漂う
+  }
   function pick(list) { let r = Math.random(); for (const [v, p] of list) { if ((r -= p) <= 0) return v; } return list[list.length - 1][0]; }
   const ROMAN = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ"];
   // 4 度ずつの和音（モード奏法）：主音の和音に長く留まり、ときどき 1 段上か下へ平行に動いて、また戻る
@@ -2490,11 +2498,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   function playChord(t, mode, m) {
     let dur = lerp(16, 4, m.inten) * snd.dens;   // 激しいほど和音が速く変わる。息が満ちると少し速く
     const prev = ((snd.degree % 7) + 7) % 7;
-    const quartal = snd.quartal = Math.random() < m.voicing;   // 和音の形：値の割合で 4 度ずつの和音にする
-    if (quartal) { snd.degree = MODAL_MOVES[Math.floor(Math.random() * MODAL_MOVES.length)]; dur *= 1.5; }
-    else if (m.nost > 0.5) { snd.degree = OLD_PROGRESSION[snd.prog % OLD_PROGRESSION.length]; snd.prog++; }
-    else if (Math.random() < m.prog) snd.degree = pick(FUNCTIONAL[prev] || FUNCTIONAL[0]);   // 進みが強いほど、流れに沿って選ぶ
-    else snd.degree = DEGREE_MOVES[Math.floor(Math.random() * DEGREE_MOVES.length)];       // それ以外は漂う
+    const [deg0, quartal] = snd.nextPick || pickDegree(m, prev);   // 歩くベースが先に決めていたら、それを使う
+    snd.nextPick = null; snd.degree = deg0; snd.quartal = quartal;
+    if (quartal) dur *= 1.5;
     // 進みが強いと、緊張の和音（Ⅴ）は短めに、落ち着きの和音（Ⅰ）は長めに鳴らして、行き先をはっきりさせる
     if (snd.degree === 4) dur *= 1 - 0.25 * m.prog;
     if (snd.degree === 0) dur *= 1 + 0.3 * m.prog;
@@ -2529,10 +2535,14 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     } else snd.beat = 0;
     // ベース：短い呼びかけのあと、和音が 2 回応える（1 回目は 1 段となりの和音、2 回目でもとの和音へ）
     let segs = [[snd.degree, notes]];
-    const bv = program.sbass ? clamp(P.sbass, 0, 1) : 0;
+    const bv = program.sbass ? clamp(P.sbass, 0, 1) : 0, motion = bv > 0.01 ? program.sbass.motion : null;
+    const land = snd.bassLand; snd.bassLand = 0;   // 前の和音で歩いてきたら、この和音の頭で根音に着く
     if (bv > 0.01 && rv <= 0.01) {
       const beat = 60 / lerp(60, 100, m.inten);
-      if (Math.random() < lerp(0.25, 0.9, bv) && dur >= 9 * beat) {
+      if (motion === "walk" && dur >= 4 * beat && Math.random() < lerp(0.35, 1, bv)) playWalk(t, mode, beat, dur, m, land);
+      else if (motion === "ostinato" && dur >= 4 * beat && Math.random() < lerp(0.4, 1, bv)) playOstinato(t, mode, beat, dur, m, bv);
+      else if (motion || land) { if (land || Math.random() < bv * 0.5) playBass(t + 0.02, land || bassMidi(mode, snd.degree), lerp(2.5, 1.2, m.inten) * lerp(1, 0.5, c), m); }
+      else if (Math.random() < lerp(0.25, 0.9, bv) && dur >= 9 * beat) {
         playCall(t, mode, beat, m);
         segs = [[snd.degree + (Math.random() < 0.6 ? 1 : -1), [[4 * beat, 0.55 * beat]]], [snd.degree, [[5 * beat, dur - 5 * beat]]]];
         att = 0.03;   // 応えは、はっきり立ち上げる
@@ -2613,6 +2623,74 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     const parts = { 1: 1, 2: 0.25 + 0.25 * m.weight, 3: 0.1 + 0.15 * m.weight, 1.5: fifth ? 0.45 : 0 };
     pd.os.forEach(({ g, r }) => g.gain.setTargetAtTime(parts[r], t, 0.5));
     snd.pedG.gain.setTargetAtTime(0.05 * lvl * volOf("spedal") * lerp(1, 1.2, m.weight), t, lvl === 0 && pd.switchAt ? 0.5 : 3);
+  }
+  /* 歩くベース：和音の頭で根音を弾き、次の和音の根音へ、旋法の音を伝って歩いて向かう（ジャズのウォーキング・ベースを、ゆっくりにしたもの）。
+     - 次の和音をここで先に決めておく（次の和音はそれを使う）。次の和音の頭で、着いた根音を弾く
+     - 静かなとき（音の激しさ 0.5 まで）は 2 拍ずつ、激しいときは 1 拍ずつ歩く
+     - 途中は、根音から行き先へまっすぐ結んだ線の上の音。同じ音が続くときは、となりの音へ寄り道する
+     - 最後の音は、行き先のすぐとなりから入る（半分は半音となり、半分は旋法の 1 段となり） */
+  function fitLow(ns) {   // 音の並びをまとめてオクターブだけ動かし、いちばん低い音が境目（90 Hz、音の重さ で 40 Hz まで）より上に来るようにする
+    const lo = 92 * Math.pow(40 / 92, weightNow());
+    let off = 0; const mn = Math.min(...ns); while (mtof(mn + off) < lo) off += 12;
+    return ns.map((n) => n + off);
+  }
+  function playWalk(t, mode, beat, dur, m, land) {
+    const cur = snd.degree, next = snd.nextPick = pickDegree(m, ((cur % 7) + 7) % 7);
+    let to = next[0];
+    while (to - cur > 3) to -= 7;   // 行き先は、近い方の高さへ
+    while (cur - to > 3) to += 7;
+    if (to === cur) to += Math.random() < 0.5 ? 4 : -3;   // 同じ和音が続くときは、5 度上か 4 度下を回って戻る
+    const step = m.inten > 0.5 ? 1 : 2, k = Math.max(2, Math.floor(dur / (step * beat)));
+    // 根音から、行き先の 3 度手前（aim）へ。1 段ずつを好み、ときどき 3 度跳ぶ。余裕があれば寄り道し、間に合わないときは向かう方へだけ動く
+    const sg = Math.sign(to - cur) || 1, aim = to - 2 * sg, degs = [cur];
+    let d = cur;
+    for (let i = 1; i < k - 1; i++) {
+      const r = k - 2 - i;
+      const opts = [-2, -1, 1, 2].filter((mv) => Math.abs(aim - (d + mv)) <= 2 * r + 1 && Math.abs(d + mv - cur) <= 5);
+      if (!opts.length) { degs.push(d); continue; }
+      const toward = opts.filter((mv) => Math.sign(mv) === Math.sign(aim - d));
+      const pool = Math.abs(aim - d) >= r && toward.length ? toward : opts;
+      const ones = pool.filter((mv) => Math.abs(mv) === 1);
+      const src = ones.length && Math.random() < 0.7 ? ones : pool;
+      d += src[Math.floor(Math.random() * src.length)]; degs.push(d);
+    }
+    // 行き先の根音は、歩いてきた音の近くの高さに。最後の音は、そのすぐとなりから入る（半分は半音となり、半分は旋法の 1 段となり）
+    const raw = degs.map((x) => noteOf(mode, x, -1));
+    let tgt = noteOf(mode, next[0], -1);
+    const lastRaw = raw[raw.length - 1];
+    while (tgt - lastRaw > 6) tgt -= 12; while (lastRaw - tgt > 6) tgt += 12;
+    const from = tgt >= lastRaw ? -1 : 1;
+    let appr = tgt + from;
+    if (Math.random() < 0.5) { appr = noteOf(mode, next[0] + from, -1); while (appr - tgt > 6) appr -= 12; while (tgt - appr > 6) appr += 12; }
+    const o8 = land ? Math.round((land - raw[0]) / 12) * 12 : 0;   // 歩いて着いたところから続けて歩くときは、その高さから始める
+    const all = fitLow([...raw, appr, tgt].map((n) => n + o8));
+    const L = step * beat * lerp(0.92, 0.55, m.crisp);
+    all.slice(0, -1).forEach((n, i) => playBass(t + 0.02 + i * step * beat, n, L, m));
+    snd.bassLand = all[all.length - 1];   // 次の和音の頭で、この高さの根音に着く
+  }
+  /* くり返すベース：1〜2 小節の短い音型（オスティナート）を作り、和音が変わっても形はそのまま、和音の根音に合わせて弾く。
+     - 音は根音からの段（0・4・2・7・−1 など）、リズムはいくつかの型から選ぶ。最初の音はいつも小節の頭の根音
+     - 8〜16 小節くり返したら新しい音型にする。ときどき 1 音だけ変える
+     - 値が小さいほど、ところどころの小節を休む */
+  const OSTI_RHYTHMS = [[0, 1.5, 2, 3], [0, 0.5, 2, 3.5], [0, 2, 2.5], [0, 1, 2, 3], [0, 3, 3.5], [0, 1.5, 3], [0, 2.5, 3, 6, 7]];
+  function newOstinato() {
+    const r = OSTI_RHYTHMS[Math.floor(Math.random() * OSTI_RHYTHMS.length)], bar = r[r.length - 1] >= 4 ? 8 : 4;
+    const degs = r.map((_, i) => i === 0 ? 0 : [4, 2, 7, -1, 1, 4, 0, 3, -3][Math.floor(Math.random() * 9)]);
+    return { r, bar, degs, left: 8 + Math.floor(Math.random() * 9) };
+  }
+  function playOstinato(t, mode, beat, dur, m, bv) {
+    if (!snd.osti || snd.osti.left <= 0) snd.osti = newOstinato();
+    const o = snd.osti, bars = Math.max(1, Math.floor(dur / (o.bar * beat)));
+    const shape = fitLow(o.degs.map((x) => noteOf(mode, snd.degree + x, -1)));   // 音型は高さの形を保ったまま、まとめて動かす
+    for (let b = 0; b < bars; b++) {
+      o.left--;
+      if (b > 0 && Math.random() < lerp(0.35, 0, bv)) continue;   // ところどころ休む
+      if (Math.random() < 0.15) o.degs[1 + Math.floor(Math.random() * (o.degs.length - 1))] = [4, 2, 7, -1, 1, 3][Math.floor(Math.random() * 6)];   // ときどき 1 音だけ変える（次の和音から効く）
+      o.r.forEach((pos, i) => {
+        const end = i + 1 < o.r.length ? o.r[i + 1] : o.bar, n = shape[i];
+        playBass(t + 0.02 + (b * o.bar + pos) * beat, n, (end - pos) * beat * lerp(0.85, 0.5, m.crisp), m);
+      });
+    }
   }
   // 呼びかけ：和音の根音から始めて、旋法の音を 3〜5 個。上へ向かうことが多く、最後の音は少し長い（4 拍の中に収める）
   function playCall(t, mode, beat, m) {
