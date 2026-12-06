@@ -273,6 +273,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         <button class="btn" type="button" data-preset="tide">満ち引き</button>
         <button class="btn" type="button" data-preset="ku">十七音</button>
         <button class="btn" type="button" data-preset="orbit">複素の軌道</button>
+        <button class="btn" type="button" data-preset="palm">手のひら</button>
         <button class="btn" type="button" id="btn-copy">コピー</button>
       </div>
     </section>
@@ -1004,6 +1005,26 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 音の距離   ← 0.5
 音の温度   ← 0.3
 和音       ← 0.35
+`,
+    palm: `# 手のひら：M5StickS3 を傾けた方へ流れ、色と響きが変わる。振ると風と風鈴、ボタンで水滴（「センサーをつなぐ」と「音を鳴らす」を押す）
+空         ← 時刻
+光         ← 時刻
+線の色     ← 傾き   藍 … 金         # 左へ倒すと藍、右へ倒すと金
+方角       ← 傾き × 0.5 + 0.25     # 下げた方へ流れる。まっすぐだと上へ
+向き       ← 0.4
+速さ       ← 揺れ × 0.8 + 0.15
+渦         ← 揺れ   近く 40
+軌跡       ← 0.7
+数         ← 0.4
+粒         ← ボタン   ゆっくり 2    # 押しているあいだ、粒がわく
+粒の色     ← 0.8   水色 … 白
+音の明るさ ← 傾き                   # 右へ倒すほど明るい響き
+旋律       ← 0.3
+風の音     ← 揺れ   大きさ 0.8
+風鈴       ← 揺れ
+水琴窟     ← ボタン                 # 押しているあいだ、水滴が落ちる
+音の激しさ ← 0.2
+音の距離   ← 0.5
 `,
     tide: `# 満ち引き：音全体が、風や波のようにゆっくり満ちて、引いていく（「音を鳴らす」を押すと音も）
 空         ← 時刻
