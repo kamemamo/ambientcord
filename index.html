@@ -267,6 +267,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         <button class="btn" type="button" data-preset="modal">夜のモード</button>
         <button class="btn" type="button" data-preset="garden">水の庭</button>
         <button class="btn" type="button" data-preset="waterside">水辺の風</button>
+        <button class="btn" type="button" data-preset="bamboo">竹の庭</button>
+        <button class="btn" type="button" data-preset="nest">入れ子の鐘</button>
+        <button class="btn" type="button" data-preset="tide">満ち引き</button>
         <button class="btn" type="button" id="btn-copy">コピー</button>
       </div>
     </section>
@@ -349,7 +352,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const view = { show: false, cap: false, lite: false, fs: false, linked: false };   // 展示モードの状態
 
   /* ================= Language: vocabulary ================= */
-  const OUT = { "空の色": "sky", "空": "sky", "光": "orb", "粒": "grain", "粒の色": "gcolor", "粒の大きさ": "gsize", "粒の速さ": "gspeed", "にじみ": "bleed", "うねり": "unr", "山": "mount", "山の色": "mcolor", "地層": "strata", "地平線": "horizon", "砂": "sand", "砂の色": "scolor", "砂の山": "sdunes", "音の明るさ": "sbright", "主音": "skey", "音の激しさ": "sintense", "音の温度": "stemp", "音色": "stimbre", "間": "srest", "音の間": "srest", "静かな時間": "squiet", "ベル": "sbell", "ベルの高さ": "sbellh", "ベルの音色": "sbellt", "音の距離": "sdist", "音の懐かしさ": "snost", "音の進み": "sprog", "和音": "schord", "和音の形": "svoice", "転調": "smod", "ベース": "sbass", "旋律": "smel", "水琴窟": "ssui", "風鈴": "sfurin", "歯切れ": "scrisp", "音の揺れ": "ssway", "風の音": "swind", "水の音": "swater", "波の音": "swave", "雨音": "srain", "ししおどし": "sshishi", "線の色": "color", "色": "color", "速さ": "speed", "軌跡": "trail", "向き": "drift", "方角": "heading", "渦": "swirl", "太さ": "width", "数": "count", "乱れ": "turb" };
+  const OUT = { "空の色": "sky", "空": "sky", "光": "orb", "粒": "grain", "粒の色": "gcolor", "粒の大きさ": "gsize", "粒の速さ": "gspeed", "にじみ": "bleed", "うねり": "unr", "山": "mount", "山の色": "mcolor", "地層": "strata", "地平線": "horizon", "砂": "sand", "砂の色": "scolor", "砂の山": "sdunes", "音の明るさ": "sbright", "主音": "skey", "音の激しさ": "sintense", "音の温度": "stemp", "音色": "stimbre", "間": "srest", "音の間": "srest", "静かな時間": "squiet", "ベル": "sbell", "ベルの高さ": "sbellh", "ベルの音色": "sbellt", "音の距離": "sdist", "音の懐かしさ": "snost", "音の進み": "sprog", "和音": "schord", "和音の形": "svoice", "転調": "smod", "ベース": "sbass", "旋律": "smel", "水琴窟": "ssui", "風鈴": "sfurin", "歯切れ": "scrisp", "音の揺れ": "ssway", "入れ子": "sfrac", "フラクタル": "sfrac", "風の音": "swind", "水の音": "swater", "波の音": "swave", "雨音": "srain", "ししおどし": "sshishi", "線の色": "color", "色": "color", "速さ": "speed", "軌跡": "trail", "向き": "drift", "方角": "heading", "渦": "swirl", "太さ": "width", "数": "count", "乱れ": "turb" };
   const OUT_INFO = {
     sky:   { name: "空",     def: 0.5,  tip: "空の色（0 深夜 / 0.5 正午）" },
     orb:   { name: "光",     def: 0.5,  tip: "太陽・月の位置（0 深夜 / 0.5 正午）" },
@@ -384,6 +387,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     sbass: { name: "ベース", def: 0, tip: "ベースの短い呼びかけと、和音の 2 回の応え（0 鳴らない 〜 1 よく呼びかける）" },
     smel: { name: "旋律", def: 0, tip: "短い動機を繰り返し、少しずつ変えていく旋律。ミュートをつけたトランペットのような、こもった音（0 鳴らない 〜 1 よく歌う）" },
     ssway: { name: "音の揺れ", def: 0.5, tip: "音全体が、風や波のようにゆっくり揺れる大きさ（0 揺れない 〜 1 大きく揺れる）。数秒〜数分の 1/f ゆらぎで、音が少し大きく・明るく・多くなったり、引いたりする" },
+    sfrac: { name: "入れ子", def: 0, tip: "ベルの音を、同じ形の入れ子にする（0 入れ子にしない 〜 1 はっきり入れ子）。4 音の上がり下がりと長短の形が、4 音・16 音・64 音のまとまりでも同じ形をくり返す（フラクタル）。長いまとまりは明るさにも効く。フラクタル と書いてもよい" },
     scrisp: { name: "歯切れ", def: 0, tip: "音の立ち上がりと切れ（0 やわらかくつながる 〜 1 歯切れよく、はっきり立ち上がってすっと切れる）。すべての音に効く" },
     ssui: { name: "水琴窟", def: 0, tip: "地中の甕に落ちる水滴の響き。音の高さは旋法に合わせる（0 鳴らない 〜 1 よく滴る）。書くと、ベル を書かないかぎりベルは鳴らない" },
     sfurin: { name: "風鈴", def: 0, tip: "風鈴に当たる風の強さ（0 鳴らない 〜 1 よく鳴る）。風が吹いたときだけ、ひとかたまりに鳴る。風 とつなぐと、本物の風で鳴る" },
@@ -415,7 +419,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       ["景色", ["mount", "mcolor", "strata", "horizon", "sand", "sdunes", "scolor"]]
     ]],
     ["音", [
-      ["音楽", ["skey", "sbright", "sintense", "stemp", "stimbre", "sdist", "snost", "sprog", "srest", "squiet", "schord", "scrisp", "ssway"]],
+      ["音楽", ["skey", "sbright", "sintense", "stemp", "stimbre", "sdist", "snost", "sprog", "srest", "squiet", "schord", "scrisp", "ssway", "sfrac"]],
       ["モード奏法", ["svoice", "smod", "sbass", "smel"]],
       ["ベル", ["sbell", "sbellh", "sbellt"]],
       ["自然の音", ["ssui", "sfurin", "sshishi", "swind", "swater", "swave", "srain"]]
@@ -455,6 +459,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     sbass: ["鳴らない", "ときどき呼びかける", "和音ごとに呼びかける", "呼びかけない和音でも、ときどき根音を短く弾く。90 Hz より低い音は鳴らさない。間 を書いているときは呼びかけない"],
     smel: ["鳴らない", "ときどき歌う", "よく歌う", "同じ動機を 2〜4 回、少しずつ変えて繰り返したら、新しい動機に移る。テンポは 音の激しさ、こもり方は 音の温度 で変わる"],
     ssway: ["揺れない（いつも同じ大きさ・多さ）", "ほどよく揺れる", "大きく揺れる", "数秒〜数分のゆっくりした 1/f ゆらぎで、音の大きさ（±2 dB ほど）・明るさ・音の多さがいっしょに満ち引きする。一音ごとの強さ・高さ・左右も、前の音とゆるくつながった 1/f の列から選ぶ（これは値によらない）"],
+    sfrac: ["入れ子にしない（ベルは 1/f の列で選ぶ）", "形がうっすら聞こえる", "はっきり入れ子", "n 番目の音の高さは、n を 4 進数で書いたときの各桁に対応する形の値を足したもの。4 音ごとに少し、16 音ごとにもう少し、64 音ごとに長く休む。256 音ごとに、半分の確率で新しい形になる。ベルが鳴っているときに効く"],
     scrisp: ["やわらかくつながる（いままでの音）", "輪郭がはっきりする", "歯切れよく、はっきり立ち上がり、すっと切れる", "和音は頭をはっきり出して少し引き、音のあいだにすき間を作る。残響も短めになる。旋律とベースは短く切り、ベル・水滴・風鈴は余韻が短くなる"],
     ssui: ["鳴らない", "数秒に一滴ほど", "ぽたぽたと続く", "ときどき二滴続けて落ち、ときどき長く止まる。和音の音を中心に、高い音域で響く。0.02 より小さいと鳴らない"],
     sfurin: ["鳴らない（無風）", "ときどき風が来て鳴る", "風が強く、よく鳴る", "風鈴は 2 つ（主音の 5 度と主音、高い音域）。どの旋法でもぶつからない音。風 とつなぐとよい"],
@@ -921,6 +926,53 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 音の激しさ ← 0.06                # 和音は遠くで、ごく静かに
 音の距離   ← 0.8
 `,
+    bamboo: `# 竹の庭：ししおどしが、だいたい同じ間隔で、ときどき裏切りながら鳴る（「音を鳴らす」を押すと音も）
+空         ← 時刻
+光         ← 時刻
+砂         ← 0.15                  # 掃き清めた砂の庭
+砂の山     ← 0.2
+砂の色     ← 0.5   灰 … 砂色
+粒         ← 0.12
+粒の色     ← 0.9   白 … 砂色
+ししおどし ← 0.35
+水の音     ← 0.2   大きさ 0.6       # 筒に水を引く細い流れ
+風の音     ← 風 × 0.5   大きさ 0.5
+`,
+    nest: `# 入れ子の鐘：4 音の形が、16 音・64 音のまとまりでも同じ形でくり返す（「音を鳴らす」を押すと音も）
+空         ← 時刻
+光         ← 時刻
+線の色     ← ゆらぎ   藍 … 水色
+速さ       ← 0.15
+渦         ← 0.5
+軌跡       ← 0.8
+数         ← 0.3
+粒         ← 0.2
+粒の色     ← 0.8   水色 … 白
+入れ子     ← 0.9
+ベル       ← 0.6
+音の温度   ← 0.25                 # 澄んだガラスのようなベル
+音の激しさ ← 0.15
+音の明るさ ← 0.55
+音の距離   ← 0.5
+`,
+    tide: `# 満ち引き：音全体が、風や波のようにゆっくり満ちて、引いていく（「音を鳴らす」を押すと音も）
+空         ← 時刻
+光         ← 時刻
+山         ← 0.3
+山の色     ← 0.5   藍 … 紫
+地平線     ← 0.5
+線の色     ← ゆらぎ   紫 … 桃
+速さ       ← 0.1
+軌跡       ← 0.85
+数         ← 0.25
+にじみ     ← 0.4
+音の揺れ   ← 1                    # 大きく満ち引きする
+音の明るさ ← 0.5
+音の激しさ ← 0.2
+音の温度   ← 0.6
+波の音     ← 0.3   大きさ 0.7
+音の距離   ← 0.65
+`,
     hills: `# 丘の一日：時刻で空が移り、気温で畑の色が変わる
 空       ← 時刻
 光       ← 時刻
@@ -1241,7 +1293,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   const VOID = [9, 11, 10];   // 何も書かれていないときの色
   const GRAIN_KEYS = ["grain", "gcolor", "gsize", "gspeed"];   // どれか一つでも書くと粒が現れる
   const BELL_KEYS = ["sbell", "sbellh", "sbellt"];   // ベルだけの言葉
-  const SOUND_KEYS = ["skey", "sbright", "sintense", "stemp", "stimbre", "srest", "squiet", ...BELL_KEYS, "sdist", "snost", "sprog", "schord", "svoice", "smod", "sbass", "smel", "scrisp", "ssway", "ssui", "sfurin", "sshishi", "swind", "swater", "swave", "srain"];   // どれか一つでも書くと音が鳴る（「音を鳴らす」を押したとき）
+  const SOUND_KEYS = ["skey", "sbright", "sintense", "stemp", "stimbre", "srest", "squiet", ...BELL_KEYS, "sdist", "snost", "sprog", "schord", "svoice", "smod", "sbass", "smel", "scrisp", "ssway", "sfrac", "ssui", "sfurin", "sshishi", "swind", "swater", "swave", "srain"];   // どれか一つでも書くと音が鳴る（「音を鳴らす」を押したとき）
   const ORN_KEYS = [...BELL_KEYS, "ssui", "sfurin", "sshishi", "swind", "swater", "swave", "srain"];   // 飾りの音・自然の音の言葉。これだけを書いたときは、和音は鳴らさない
   const LAND_KEYS = ["mount", "mcolor", "strata", "horizon"];   // どれか一つでも書くと山並みが現れる
   const SAND_KEYS = ["sand", "sdunes", "scolor"];                         // どれか一つでも書くと砂が落ちて積もる
@@ -2195,7 +2247,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       Object.assign(snd, { on: true, ac, out, comp, mix, shBus: () => shPan, lofi, air, dry, wet, pad, padFilter, bell, potIn, clickBuf, wind, waterG, bubbleBus, waveF, waveG, foamG, rainG, rainBus, wobble, wowG, flG, hissG,
         nextBell: ac.currentTime + 1, nextChord: ac.currentTime + 1, nextHush: ac.currentTime + hushGap(), hushEnd: 0, root: rootNow(), degree: 0, prog: 0, waves: null, gaps: [], beat: 0, grid0: 0,
         shift: 0, shiftNext: ac.currentTime + 40, shiftEnd: 0, quartal: false, melQ: [], nextMel: ac.currentTime + 4, motif: null, motifUse: 0, motifMax: 0, melBase: 0,
-        nextDrop: ac.currentTime + 2, dripP: 1, shF: makeFluct([5, 20, 60, 200]), shFill: 0.55, shTh: 1, shDrip: 0, nextGust: ac.currentTime + 3, gustStart: 0, gustEnd: 0, gustAmp: 0, nextStrike: 0,
+        nextDrop: ac.currentTime + 2, dripP: 1, fr: null, frTint: 0, shF: makeFluct([5, 20, 60, 200]), shFill: 0.55, shTh: 1, shDrip: 0, nextGust: ac.currentTime + 3, gustStart: 0, gustEnd: 0, gustAmp: 0, nextStrike: 0,
         natLast: ac.currentTime, waterF: makeFluct(), rainF: makeFluct(), windG: 0, windPrev: 0, nextWave: ac.currentTime + 0.5 });   // 波形は AudioContext ごとに作り直す
       try { localStorage.setItem("soyogi-sound", "1"); } catch (e) {}
       if (ac.state === "suspended") {
@@ -2219,7 +2271,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
           ? `音を鳴らしています（主音：${KEY_NAMES[(snd.root || ROOT) % 12]}${snd.shift ? "（半音上へ転調中）" : ""}・いまの旋法：${modeNow()[0]}・いまは間）。`
           : `音を鳴らしています（主音：${KEY_NAMES[(snd.root || ROOT) % 12]}${snd.shift ? "（半音上へ転調中）" : ""}・いまの旋法：${modeNow()[0]}・和音：${ROMAN[((snd.degree % 7) + 7) % 7]}${snd.quartal ? "（4 度ずつ）" : ""}）。`)
         : `和音は鳴らさず、${ORN_KEYS.filter((k) => program[k]).map((k) => OUT_INFO[k].name).filter((w, i, a) => a.indexOf(w) === i).join("・")}だけを鳴らしています（主音：${KEY_NAMES[(snd.root || ROOT) % 12]}${snd.shift ? "（半音上へ転調中）" : ""}・いまの旋法：${modeNow()[0]}）。`) + (mic.on ? "マイクが鳴らした音も拾うので、ヘッドホンがおすすめです。" : "")
-      : "音を鳴らす準備ができました。音の言葉（主音・音の明るさ・音の激しさ・音の温度・音色・間・静かな時間・ベル・ベルの高さ・ベルの音色・音の距離・音の懐かしさ・音の進み・和音の形・転調・ベース・旋律・歯切れ・水琴窟・風鈴・ししおどし・風の音・水の音・波の音・雨音）を書くと鳴り始めます。";
+      : "音を鳴らす準備ができました。音の言葉（主音・音の明るさ・音の激しさ・音の温度・音色・間・静かな時間・ベル・ベルの高さ・ベルの音色・音の距離・音の懐かしさ・音の進み・和音の形・転調・ベース・旋律・歯切れ・音の揺れ・入れ子・水琴窟・風鈴・ししおどし・風の音・水の音・波の音・雨音）を書くと鳴り始めます。";
   }
   function stopSound() {
     if (!snd.on) return;
@@ -2639,19 +2691,47 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (pan) { pan.pan.value = 0.2; g.connect(pan); pan.connect(snd.mix); } else g.connect(snd.mix);
     o.start(ts); vib.start(ts); o.stop(ts + L + 0.35); vib.stop(ts + L + 0.35);
   }
+  /* 入れ子（フラクタル）：4 つの音の形（高さの上がり下がり S と、長い・短い D）を、
+     1 音・4 音・16 音・64 音の大きさで入れ子に重ねる。n 番目の音の高さは、n を 4 進数で書いたときの各桁 d に対応する S[d] の和。
+     だから 4 音のまとまりの頭どうしをつなぐと、また同じ形が現れる（16 音・64 音でも同じ）。 */
+  function fracShape() {
+    const pick = () => any([-3, -2, -1, 1, 2, 3]);
+    let S; do { S = [0, pick(), pick(), pick()]; } while (new Set(S).size < 4);
+    const mean = S.reduce((a, b) => a + b, 0) / 4;
+    return { S: S.map((x) => x - mean), D: [any([1, 1, 1.5]), any([0.5, 0.5, 1]), any([0.5, 1, 1]), any([1, 1.5, 2])], n: 0 };
+  }
+  const FR_W = [1, 0.85, 0.7, 0.55];   // 長いまとまりほど、少し小さく動く
+  function fracStep() {
+    if (!snd.fr) snd.fr = fracShape();
+    const fr = snd.fr, n = fr.n++;
+    let pitch = 0;
+    for (let l = 0; l < 4; l++) pitch += fr.S[Math.floor(n / 4 ** l) % 4] * FR_W[l];
+    // 次の音までの長さ：1 音の長短に、まとまりの区切りの休みを足す（4 音ごとに少し、16 音ごとにもう少し、64 音ごとに長く）
+    let gap = fr.D[n % 4];
+    if ((n + 1) % 4 === 0) gap += 1.2 * fr.D[Math.floor(n / 4) % 4];
+    if ((n + 1) % 16 === 0) gap += 3 * fr.D[Math.floor(n / 16) % 4];
+    if ((n + 1) % 64 === 0) gap += 8;
+    if ((n + 1) % 256 === 0 && Math.random() < 0.5) snd.fr = fracShape();   // 256 音ごとに、ときどき新しい形へ
+    return { pitch: clamp(pitch, -6, 6), gap: gap / 1.4, head: n % 4 === 0 };   // 1.4 で割って、平均の多さをいままでとそろえる
+  }
+  // 長いまとまり（16 音・64 音）の形を、明るさに使う（-1〜1 くらい）
+  const fracTint = () => (snd.fr ? (snd.fr.S[Math.floor(snd.fr.n / 64) % 4] + 0.5 * snd.fr.S[Math.floor(snd.fr.n / 16) % 4]) / 3 : 0);
   // ときどき鳴る音：和音の音を中心に、旋法の音から選ぶ
   function playBell(t, mode, m) {
-    const fromChord = Math.random() < 0.6 && snd.chord.length;
+    const fv = program.sfrac ? clamp(P.sfrac, 0, 1) : 0, fs = fv >= 0.02 ? fracStep() : null;
+    // 高さの揺れ：ふだんは 1/f の列、入れ子のときは入れ子の形へ寄せる
+    const jit = (k) => { const j = (snd.vs.bellH() * 2 - 1) * k; return fs ? lerp(j, fs.pitch, fv) : j; };
+    const fromChord = Math.random() < 0.6 * (fs ? 1 - 0.8 * fv : 1) && snd.chord.length;   // 入れ子のときは、形が崩れないよう和音の音に寄せすぎない
     let midi;
     if (program.sbellh) {
       // ベルの高さ：値の高さを中心に、和音の音（6 割）か旋法の音を、近くから選ぶ
-      const target = lerp(-4, 16, clamp(P.sbellh, 0, 1)) + (snd.vs.bellH() * 2 - 1) * 2.5;   // 高さは 1/f の列で、ゆるやかに上下する
+      const target = lerp(-4, 16, clamp(P.sbellh, 0, 1)) + jit(2.5);   // 高さは 1/f の列で、ゆるやかに上下する
       let deg = Math.round(target);
       if (fromChord) { const k = snd.chord[Math.floor(Math.random() * snd.chord.length)]; deg = k + 7 * Math.round((target - k) / 7); }
       midi = noteOf(mode, deg, 1);
     } else {
       // 高さの見当を 1/f の列で決め、そこに近い和音の音か旋法の音を選ぶ（いきなり遠くへ跳びにくい）
-      const target = 11 + (snd.vs.bellH() * 2 - 1) * 5 + (m.bright - 0.5) * 4;   // 旋法の 7〜16 番目あたり（これまでと同じ音域）
+      const target = 11 + jit(5) + (m.bright - 0.5) * 4;   // 旋法の 7〜16 番目あたり（これまでと同じ音域）
       let deg = Math.round(target);
       if (fromChord) { const k = snd.chord[Math.floor(Math.random() * snd.chord.length)]; deg = k + 7 * Math.round((target - k) / 7); }
       midi = noteOf(mode, deg, 0);
@@ -2664,7 +2744,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     const g = snd.ac.createGain(), g2 = snd.ac.createGain(), tone = snd.ac.createBiquadFilter();
     tone.type = "lowpass"; tone.frequency.value = lerp(9000, 1800, m.temp);
     const pan = snd.ac.createStereoPanner ? snd.ac.createStereoPanner() : null;
-    const vel = lerp(0.05, 0.13, m.inten) * (0.6 + 0.4 * snd.vs.bell()) * (pw ? lerp(1, 0.65, bt) : 1), decay = lerp(4, 1.2, m.inten) * (1 + m.dist * 0.5) * lerp(1, 0.45, m.crisp);
+    const vel = lerp(0.05, 0.13, m.inten) * (0.6 + 0.4 * snd.vs.bell()) * (fs && fs.head ? 1 + 0.25 * fv : 1) * (pw ? lerp(1, 0.65, bt) : 1), decay = lerp(4, 1.2, m.inten) * (1 + m.dist * 0.5) * lerp(1, 0.45, m.crisp);
     const atk = (0.005 + m.dist * 0.06 + (m.temp > 0.6 ? 0.02 : 0)) * lerp(1, 0.3, m.crisp);   // 遠いほど、あたたかいほど、立ち上がりが柔らかい
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + atk); g.gain.exponentialRampToValueAtTime(0.0005, t + decay);
     g2.gain.value = partial;
@@ -2674,7 +2754,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     o.start(t); o2.start(t); o.stop(t + decay + 0.1); o2.stop(t + decay + 0.1);
     // 次の音までの間：激しいほど短い。少しばらつかせて、規則的に聞こえないように
     const mean = program.sbell ? lerp(12, 0.2, Math.pow(clamp(P.sbell, 0, 1), 1.3)) : lerp(6, 0.18, Math.pow(m.inten, 1.3));   // ベル を書いたら、その値で多さを決める
-    snd.nextBell = t + mean * (0.4 + Math.random() * 1.2) * snd.dens;
+    snd.nextBell = t + mean * (fs ? lerp(0.4 + Math.random() * 1.2, fs.gap * (0.92 + 0.16 * Math.random()), fv) : 0.4 + Math.random() * 1.2) * snd.dens;   // 入れ子のときは、まとまりごとに休む
     // 間：ベルはひとかたまり鳴ったら休む
     const rv = program.srest ? clamp(P.srest, 0, 1) : 0;
     if (rv > 0.01 && Math.random() < rv * 0.3) snd.nextBell += lerp(1.5, 8, rv) * (0.5 + Math.random());
@@ -2688,7 +2768,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     snd.breath = snd.breathF(dtS); snd.tint = snd.tintF(dtS);
     snd.swell = clamp((snd.breath - 0.5) * 2.4, -1, 1) * m.sway;
     snd.dens = Math.pow(2, -0.7 * snd.swell);
-    const tintK = Math.pow(2, 0.6 * clamp((snd.tint - 0.5) * 2.4, -1, 1) * m.sway);
+    const fv = program.sfrac ? clamp(P.sfrac, 0, 1) : 0;
+    snd.frTint += (fracTint() - snd.frTint) * Math.min(1, dtS / 12);   // 入れ子の長いまとまりの形で、明るさもゆっくり動く
+    const tintK = Math.pow(2, 0.6 * clamp((snd.tint - 0.5) * 2.4, -1, 1) * m.sway + 0.5 * fv * snd.frTint);
     // 音の言葉が書かれているときだけ聞こえる（書いたり消したりすると、ゆっくり現れて消える）
     snd.out.gain.setTargetAtTime(0.9 * layer.snd * (hushing() ? 0 : 1) * (1 + 0.26 * snd.swell), t, hushing() ? 2.5 : 0.3);   // 静かな時間は、残りの響きもゆっくり消す
     // 温度：和音の音色。冷たいほど高い音まで通し、あたたかいほどこもらせる
