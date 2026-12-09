@@ -179,6 +179,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 .mic-gain { display: flex; align-items: center; gap: 8px; flex: 1 1 12em; min-width: 0; font-size: 13px; color: var(--muted); }
 .mic-gain input { flex: 1; min-width: 0; accent-color: var(--accent); }
 .mic-gain .num { width: 2.6em; }
+.mic-dev { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; min-width: 0; font-size: 13px; color: var(--muted); }
+.mic-dev select { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg); }
 .note { display: grid; gap: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
 .note > p { max-width: 68ch; }
 /* 書き方と説明は 2 列に流す（狭いと 1 列） */
@@ -307,6 +309,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
             <input type="range" id="mic-gain" min="-20" max="20" step="1" value="0">
             <span class="num" id="mic-gain-num">±0</span>
           </label>
+          <label class="mic-dev" for="mic-dev" hidden>マイク
+            <select id="mic-dev"></select>
+          </label>
         </div>
         <p class="wx-status" id="mic-status">いまはシミュレーションの音量で動いています。音はこのページの中で大きさを測るだけで、録音も送信もしません。</p>
       </div>
@@ -356,7 +361,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     <h2>実際の天気について</h2>
     <p>気温・風・風向・雨・雪・雲・湿度は、Open-Meteo の気象データにつなぐと実際の値になります（10分ごとに更新）。claude.ai の中で開いているときは外への通信が止められているので、シミュレーションの値で動きます。このHTMLファイルを自分のブラウザや Raspberry Pi の画面で開くと、そのまま実際の天気に反応します。音量はマイク、照度は照度センサーかカメラにつなげます。</p>
     <h2>マイクについて</h2>
-    <p>「マイクをつなぐ」を押すと、音量 がその場の実際の音の大きさになります。測るのは大きさだけで、録音も送信もしません。静かな部屋で 35 dB 前後、話し声で 60 dB 前後になるよう合わせてあり、場所によって合わないときは 感度 で上下させます。音を周波数に分けて、<code>低音</code>（20〜250 Hz）・<code>中音</code>（250〜2000 Hz）・<code>高音</code>（2000〜8000 Hz）の強さと、いちばんはっきり鳴っている音の高さ <code>音程</code> も取ります。ノートパソコンの内蔵マイクは低音をあまり拾わないので、低音を使うなら USB マイクがおすすめです。ブラウザの決まりで、https か localhost、または自分のパソコンのファイルとして開いたときに使えます。</p>
+    <p>「マイクをつなぐ」を押すと、音量 がその場の実際の音の大きさになります。測るのは大きさだけで、録音も送信もしません。静かな部屋で 35 dB 前後、話し声で 60 dB 前後になるよう合わせてあり、場所によって合わないときは 感度 で上下させます。音を周波数に分けて、<code>低音</code>（20〜250 Hz）・<code>中音</code>（250〜2000 Hz）・<code>高音</code>（2000〜8000 Hz）の強さと、いちばんはっきり鳴っている音の高さ <code>音程</code> も取ります。ノートパソコンの内蔵マイクは低音をあまり拾わないので、低音を使うなら USB マイクがおすすめです。ブラウザの決まりで、https か localhost、または自分のパソコンのファイルとして開いたときに使えます。スマホで Bluetooth のスピーカーやイヤホンにつないでいるときは、Bluetooth でない内蔵のマイクを選んでつなぎます（Bluetooth のマイクを使うと、通話用のつなぎ方に切り替わって、スピーカーから音が出なくなることがあるため）。マイクが 2 つ以上あると「マイク」の欄が出て、選び直せます。選んだマイクは覚えておきます。</p>
     <h2>カメラ（明るさと色）について</h2>
     <p>「カメラをつなぐ」を押すと、照度 がその場の明るさに、<code>赤み</code>・<code>緑み</code>・<code>青み</code> が映っているものの色っぽさになります。灰色・白・黒は 0 で、夕焼けや赤い服・植物・空などが映ると上がります。カメラがないときは、照度センサーを使えるブラウザ（一部の Android の Chrome など）でセンサーの lx を使います（色は取れません）。映像は 32×24 の小さな大きさで明るさと色を測るだけで、画面に出すことも、録画や送信もしません。カメラは自動で明るさを補正するため、明暗の差は実際より小さく出ます。物足りないときは 感度 を上げてください。</p>
     <h2>展示モード</h2>
@@ -2053,7 +2058,16 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setM("この環境ではマイクを使えません。https か localhost で開いてください。", "err"); return; }
     setM("マイクの許可を待っています…");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      // マイクを選ぶ：前に選んだマイク、なければ Bluetooth でないマイク。
+      //   スマホで Bluetooth のスピーカー（マイクつき）につないでいると、そのマイクを使ったときに通話用のつなぎ方へ切り替わり、
+      //   スピーカーから音が出なくなる（または電話の音質になる）ことがあるため
+      let want = pickMicInput(await listMicInputs());
+      let stream = await openMic(want);
+      const tr = stream.getAudioTracks()[0];
+      if (!want && tr && BT_MIC.test(tr.label || "")) {   // 許可を出すまで名前が分からないので、つないでから Bluetooth だと分かったら、内蔵のマイクに切り替える
+        const alt = pickMicInput(await listMicInputs());
+        if (alt && alt !== (tr.getSettings ? tr.getSettings().deviceId : "")) { stream.getTracks().forEach((t) => t.stop()); stream = await openMic(alt); }
+      }
       const ac = new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === "suspended") await ac.resume();
       const an = ac.createAnalyser();
@@ -2064,7 +2078,10 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         rate: ac.sampleRate, peak: 0, bands: [0, 0, 0], tick: 0 });
       MIC_KEYS.forEach((k) => { if (S[k].mode !== "manual") S[k].mode = "mic"; });
       try { localStorage.setItem("soyogi-mic", "1"); } catch (e) {}
-      setM("マイクにつながっています。音量・低音・中音・高音・音程 はこの場所の実際の音で動きます。", "ok");
+      const used = stream.getAudioTracks()[0];
+      await fillMicSelect(used && used.getSettings ? used.getSettings().deviceId : "");
+      setM(`マイクにつながっています${used && used.label ? `（${used.label}）` : ""}。音量・低音・中音・高音・音程 はこの場所の実際の音で動きます。` +
+        (used && BT_MIC.test(used.label || "") ? "Bluetooth のマイクを使っているので、Bluetooth のスピーカーから音が出なくなることがあります。そのときは下で内蔵のマイクを選んでください。" : ""), "ok");
     } catch (e) {
       const denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
       setM(denied
@@ -2072,6 +2089,30 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         : "マイクが見つかりませんでした。つながっているか確かめてください。", "err");
     }
     micUI();
+  }
+  // マイクの一覧と選び方
+  const BT_MIC = /bluetooth|ブルートゥース|headset|hands-?free|ハンズフリー|airpods|buds|\bsco\b|\bbt\b/i;
+  async function listMicInputs() {
+    try { return (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput"); } catch (e) { return []; }
+  }
+  function pickMicInput(devs) {   // → deviceId（決められないときは ""：ブラウザにまかせる）
+    let saved = ""; try { saved = localStorage.getItem("soyogi-mic-dev") || ""; } catch (e) {}
+    if (saved && devs.some((d) => d.deviceId === saved)) return saved;
+    if (!devs.some((d) => d.label)) return "";   // まだ許可がなく、名前が分からない
+    if (!devs.some((d) => BT_MIC.test(d.label))) return "";   // Bluetooth のマイクがなければ、いつも通り
+    const ok = devs.filter((d) => d.label && !BT_MIC.test(d.label) && d.deviceId && d.deviceId !== "default" && d.deviceId !== "communications");
+    return ok.length ? ok[0].deviceId : "";
+  }
+  async function openMic(id) {
+    const base = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+    if (id) { try { return await navigator.mediaDevices.getUserMedia({ audio: { ...base, deviceId: { exact: id } } }); } catch (e) { if (e && e.name === "NotAllowedError") throw e; } }
+    return navigator.mediaDevices.getUserMedia({ audio: base });
+  }
+  async function fillMicSelect(current) {
+    const devs = (await listMicInputs()).filter((d) => d.deviceId), sel = $("mic-dev");
+    sel.parentElement.hidden = devs.length < 2;
+    sel.innerHTML = "";
+    devs.forEach((d, i) => { const o = document.createElement("option"); o.value = d.deviceId; o.textContent = d.label || `マイク ${i + 1}`; if (d.deviceId === current) o.selected = true; sel.appendChild(o); });
   }
   function stopMic() {
     if (mic.stream) mic.stream.getTracks().forEach((t) => t.stop());
@@ -2144,6 +2185,15 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     return sr / (bestLag + shift);
   }
   $("mic-btn").addEventListener("click", () => (mic.on ? stopMic() : startMic()));
+  // マイクを選び直したら覚えておき、つないでいればそのマイクでつなぎ直す
+  $("mic-dev").addEventListener("change", (e) => {
+    try { localStorage.setItem("soyogi-mic-dev", e.target.value); } catch (e2) {}
+    if (!mic.on) return;
+    if (mic.stream) mic.stream.getTracks().forEach((t) => t.stop());
+    if (mic.ac) mic.ac.close().catch(() => {});
+    Object.assign(mic, { on: false, ac: null, an: null, stream: null });
+    startMic();
+  });
   $("mic-gain").addEventListener("input", (e) => {
     mic.gain = parseFloat(e.target.value);
     $("mic-gain-num").textContent = (mic.gain > 0 ? "+" : mic.gain < 0 ? "−" : "±") + Math.abs(mic.gain);
