@@ -287,6 +287,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         <button class="btn" type="button" data-preset="cloud">低い雲</button>
         <button class="btn" type="button" data-preset="deep">夜の底</button>
         <button class="btn" type="button" data-preset="harm">倍音の輪</button>
+        <button class="btn" type="button" data-preset="nap">うたた寝</button>
         <button class="btn" type="button" id="btn-copy">コピー</button>
       </div>
     </section>
@@ -1131,6 +1132,30 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 音の揺れ   ← 0.6
 音の距離   ← 0.6
 風の音     ← 風 × 0.3   大きさ 0.3
+`,
+    nap: `# うたた寝：まわりが静かなほど、遠くの脈がはっきり聞こえる。音がすると、脈は隠れる（「音を鳴らす」を押す。ヘッドホンだと脈がよく聞こえる）
+空         ← 時刻
+光         ← 時刻
+山         ← 0.15
+山の色     ← 0.6   藍 … 紫
+地平線     ← 0.3
+線の色     ← 音量   藍 … 桃        # 音がすると、線が桃色に寄る
+速さ       ← 0.08
+軌跡       ← 0.92
+太さ       ← 0.5
+数         ← 0.25
+にじみ     ← 0.5
+粒         ← 0.12
+粒の速さ   ← 0.1
+脈         ← 音量 反転 × 1.6 - 0.6 ゆっくり 10   # 静かな部屋で 0.9、話し声くらいの音で 0.2 になる
+和音       ← 0.6                   # 低い音は脈にゆずって、保続音とベースは書かない
+和音の形   ← 0.4
+音の明るさ ← 0.6                   # ミクソリディア（明るいけれど、落ち着ききらない）
+音の温度   ← 0.9                   # 丸くあたたかい音
+音の激しさ ← 0.1                   # 和音はめったに変わらない
+音の揺れ   ← 0.8                   # 息に合わせて満ち引きし、脈の速さも少し伸び縮みする
+音の距離   ← 0.5
+風鈴       ← 風 × 0.4   大きさ 0.4  # ときどき、遠くで
 `,
     tide: `# 満ち引き：音全体が、風や波のようにゆっくり満ちて、引いていく（「音を鳴らす」を押すと音も）
 空         ← 時刻
