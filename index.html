@@ -361,7 +361,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     <h2>実際の天気について</h2>
     <p>気温・風・風向・雨・雪・雲・湿度は、Open-Meteo の気象データにつなぐと実際の値になります（10分ごとに更新）。claude.ai の中で開いているときは外への通信が止められているので、シミュレーションの値で動きます。このHTMLファイルを自分のブラウザや Raspberry Pi の画面で開くと、そのまま実際の天気に反応します。音量はマイク、照度は照度センサーかカメラにつなげます。</p>
     <h2>マイクについて</h2>
-    <p>「マイクをつなぐ」を押すと、音量 がその場の実際の音の大きさになります。測るのは大きさだけで、録音も送信もしません。静かな部屋で 35 dB 前後、話し声で 60 dB 前後になるよう合わせてあり、場所によって合わないときは 感度 で上下させます。音を周波数に分けて、<code>低音</code>（20〜250 Hz）・<code>中音</code>（250〜2000 Hz）・<code>高音</code>（2000〜8000 Hz）の強さと、いちばんはっきり鳴っている音の高さ <code>音程</code> も取ります。ノートパソコンの内蔵マイクは低音をあまり拾わないので、低音を使うなら USB マイクがおすすめです。ブラウザの決まりで、https か localhost、または自分のパソコンのファイルとして開いたときに使えます。スマホで Bluetooth のスピーカーやイヤホンにつないでいるときは、Bluetooth でない内蔵のマイクを選んでつなぎます（Bluetooth のマイクを使うと、通話用のつなぎ方に切り替わって、スピーカーから音が出なくなることがあるため）。マイクが 2 つ以上あると「マイク」の欄が出て、選び直せます。選んだマイクは覚えておきます。</p>
+    <p>「マイクをつなぐ」を押すと、音量 がその場の実際の音の大きさになります。測るのは大きさだけで、録音も送信もしません。静かな部屋で 35 dB 前後、話し声で 60 dB 前後になるよう合わせてあり、場所によって合わないときは 感度 で上下させます。音を周波数に分けて、<code>低音</code>（20〜250 Hz）・<code>中音</code>（250〜2000 Hz）・<code>高音</code>（2000〜8000 Hz）の強さと、いちばんはっきり鳴っている音の高さ <code>音程</code> も取ります。ノートパソコンの内蔵マイクは低音をあまり拾わないので、低音を使うなら USB マイクがおすすめです。ブラウザの決まりで、https か localhost、または自分のパソコンのファイルとして開いたときに使えます。スマホで Bluetooth のスピーカーやイヤホンにつないでいるときは、Bluetooth でない内蔵のマイクを選んでつなぎます（Bluetooth のマイクを使うと、通話用のつなぎ方に切り替わって、スピーカーから音が出なくなることがあるため）。ただし iPhone・iPad では、どのマイクを選んでも、マイクを使っているあいだは Bluetooth のスピーカーやイヤホンから音が出なくなります（iOS の決まりで、Safari・Dia・Chrome などどのブラウザでも同じです）。Bluetooth で鳴らしたいときは、マイクの代わりに「カメラをつなぐ」を使ってください（カメラは音を取らないので、音の出方は変わらないはずです）。マイクが 2 つ以上あると「マイク」の欄が出て、選び直せます。選んだマイクは覚えておきます。</p>
     <h2>カメラ（明るさと色）について</h2>
     <p>「カメラをつなぐ」を押すと、照度 がその場の明るさに、<code>赤み</code>・<code>緑み</code>・<code>青み</code> が映っているものの色っぽさになります。灰色・白・黒は 0 で、夕焼けや赤い服・植物・空などが映ると上がります。カメラがないときは、照度センサーを使えるブラウザ（一部の Android の Chrome など）でセンサーの lx を使います（色は取れません）。映像は 32×24 の小さな大きさで明るさと色を測るだけで、画面に出すことも、録画や送信もしません。カメラは自動で明るさを補正するため、明暗の差は実際より小さく出ます。物足りないときは 感度 を上げてください。</p>
     <h2>展示モード</h2>
@@ -2081,7 +2081,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       const used = stream.getAudioTracks()[0];
       await fillMicSelect(used && used.getSettings ? used.getSettings().deviceId : "");
       setM(`マイクにつながっています${used && used.label ? `（${used.label}）` : ""}。音量・低音・中音・高音・音程 はこの場所の実際の音で動きます。` +
-        (used && BT_MIC.test(used.label || "") ? "Bluetooth のマイクを使っているので、Bluetooth のスピーカーから音が出なくなることがあります。そのときは下で内蔵のマイクを選んでください。" : ""), "ok");
+        (IS_IOS ? "iPhone・iPad では、マイクを使っているあいだ、Bluetooth のスピーカーやイヤホンから音が出なくなります（iOS の決まりで、ページの側からは変えられません）。Bluetooth で鳴らしたいときは、マイクの代わりに「カメラをつなぐ」を使ってください。"
+          : used && BT_MIC.test(used.label || "") ? "Bluetooth のマイクを使っているので、Bluetooth のスピーカーから音が出なくなることがあります。そのときは下で内蔵のマイクを選んでください。" : ""), "ok");
     } catch (e) {
       const denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
       setM(denied
@@ -2090,6 +2091,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     }
     micUI();
   }
+  // iPhone・iPad：マイクを使い始めると、iOS が「録音しながら再生する」切り替えに変わり、Bluetooth のスピーカーへの音楽向けの出し方（A2DP）が使えなくなる。
+  //   iOS のブラウザはどれも Safari と同じしくみで動くので、Dia や Chrome でも同じ。ページの側からは変えられないので、注意を出すだけにする
+  const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   // マイクの一覧と選び方
   const BT_MIC = /bluetooth|ブルートゥース|headset|hands-?free|ハンズフリー|airpods|buds|\bsco\b|\bbt\b/i;
   async function listMicInputs() {
