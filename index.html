@@ -180,6 +180,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 .mic-gain input { flex: 1; min-width: 0; accent-color: var(--accent); }
 .mic-gain .num { width: 2.6em; }
 .mic-dev { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; min-width: 0; font-size: 13px; color: var(--muted); }
+.mic-dev[hidden] { display: none; }   /* display: flex が hidden を打ち消すため */
 .mic-dev select { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg); }
 .note { display: grid; gap: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
 .note > p { max-width: 68ch; }
