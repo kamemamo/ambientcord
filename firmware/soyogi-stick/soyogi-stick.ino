@@ -16,7 +16,7 @@
 // （ENV-III の気圧センサーも 0x70 を使うため）。
 //
 // 必要なもの：Arduino IDE、ボード「M5Stack」（M5StickS3 が選べる版）、
-//   ライブラリ「M5Unified」「M5Unit-ENV」、Unit ToF4M を使うときは「VL53L1X」（Pololu）
+//   ライブラリ「M5Unified」「M5Unit-ENV」「VL53L1X」（Pololu。Unit ToF4M 用）
 // ボードの設定で「USB CDC On Boot」を Enabled にする（USB でシリアルを送るため）
 //
 // 正面のボタン（A）はそよぎ（仮）の「ボタン」。横のボタン（B）で画面を消す・つける（電池を長持ちさせる）。
@@ -25,12 +25,7 @@
 #include <M5UnitENV.h>
 #include <Wire.h>
 #include <math.h>
-#if __has_include(<VL53L1X.h>)
 #include <VL53L1X.h>
-#define HAS_TOF_LIB 1
-#else
-#define HAS_TOF_LIB 0
-#endif
 
 static const uint32_t SEND_MS = 50;          // 送る間隔（20 回 / 秒）
 static const uint32_t DRAW_MS = 250;         // 画面を描き直す間隔
@@ -53,9 +48,7 @@ uint8_t failDLight = 0, failTof = 0, failSht = 0, failQmp = 0, failSonic = 0;
 
 SHT3X sht;
 QMP6988 qmp;
-#if HAS_TOF_LIB
 VL53L1X tof;
-#endif
 
 // 値（-1 や NAN はまだ取れていない）
 float lux = -1, tempC = NAN, humid = NAN, pressHpa = NAN;
@@ -124,7 +117,6 @@ void scanUnits() {
     lastLux = millis();
   }
 
-#if HAS_TOF_LIB
   if (!hasTof && i2cHas(ADDR_TOF)) {
     tof.setBus(&Wire);
     tof.setTimeout(100);
@@ -136,7 +128,6 @@ void scanUnits() {
       failTof = 0;
     }
   }
-#endif
 
   if (!hasSht && i2cHas(ADDR_SHT)) {
     hasSht = sht.begin(&Wire, ADDR_SHT, M5.Ex_I2C.getSDA(), M5.Ex_I2C.getSCL(), 100000U);
@@ -167,14 +158,12 @@ void readDLight(uint32_t now) {
 }
 
 void readTof() {
-#if HAS_TOF_LIB
   if (!hasTof || !tof.dataReady()) return;
   uint16_t mm = tof.read(false);
   if (tof.timeoutOccurred()) { if (failed(failTof)) { hasTof = false; tofCm = -1; } return; }
   failTof = 0;
   if (tof.ranging_data.range_status == VL53L1X::RangeValid && mm >= 20) tofCm = mm / 10.0f;
   else tofCm = 400;  // 何も返ってこない（遠い）
-#endif
 }
 
 void readSlow(uint32_t now) {
@@ -253,9 +242,6 @@ void draw(float tilt, int button) {
   M5.Display.setTextColor(TFT_WHITE, TFT_BLACK);
   line(2, "tilt %4.0f  shake %3.0f  btn %d", tilt, shake, button);
   if (dist > 0) line(20, "dist  %5.0f cm %s", dist, hasTof ? "(ToF)" : "(sonic)");
-#if !HAS_TOF_LIB
-  else if (i2cHas(ADDR_TOF)) line(20, "dist   -- (ToF: VL53L1X lib)");
-#endif
   else line(20, "dist   --");
   if (hasDLight && lux >= 0) line(38, "lux   %5.0f lx", lux);
   else line(38, "lux    --");

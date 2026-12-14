@@ -63,12 +63,10 @@ PaHub は、はじめはアドレスが **0x70** です。ENV-III の気圧セ�
 3. 「ライブラリマネージャ」で次を入れます。
    - **M5Unified**（M5StickS3 に対応した新しい版）
    - **M5Unit-ENV**（ENV-III の温度・湿度・気圧）
-   - **VL53L1X**（作者 Pololu。Unit ToF4M を使うとき）
+   - **VL53L1X**（作者 Pololu。Unit ToF4M 用。使わないときも、ビルドに必要です）
 4. ツールのメニューで **USB CDC On Boot** を **Enabled** にします。USB でシリアルを送るために必要です。
 5. `soyogi-stick/soyogi-stick.ino` を開き、M5StickS3 を USB でつないで書き込みます。
 6. 画面に tilt・dist・lux・temp・press・PaHub・batt の行が出れば動いています。差していないユニットは `--` です。
-
-VL53L1X のライブラリを入れずに書き込むと、ToF4M だけが動きません（画面の dist の行に `ToF: VL53L1X lib` と出ます）。ほかは動きます。
 
 ## そよぎ（仮）につなぐ
 
@@ -100,5 +98,5 @@ VL53L1X のライブラリを入れずに書き込むと、ToF4M だけが動き
 
 ## まだ確かめていないこと
 
-- Grove 端子のユニット（DLight・ToF4M・ENV-III・PaHub）の実機での動き。2026-12-14 に、ボード「M5Stack」3.3.7・M5Unified 0.2.17・M5Unit-ENV 1.4.0 でビルドできることだけを確かめた（VL53L1X のライブラリなし）。
+- Grove 端子のユニット（DLight・ToF4M・ENV-III・PaHub）の実機での動き。2026-12-14 に、ボード「M5Stack」3.3.7・M5Unified 0.2.17・M5Unit-ENV 1.4.0・VL53L1X 1.3.1 でビルドできることだけを確かめた。
 - 横のボタン（B）、電池の残り、USB の給電の見分け（`getVBUSVoltage` が使えないときは、充電中かどうかで見分ける）。
