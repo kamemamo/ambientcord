@@ -333,7 +333,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         <div class="wx-form">
           <button class="btn" type="button" id="dev-btn" aria-pressed="false">センサーをつなぐ</button>
         </div>
-        <p class="wx-status" id="dev-status">いまはシミュレーションの値で動いています。M5StickS3 を USB でつなぐと、傾き・揺れ・ボタンが本物の値になります。Grove のユニット（ToF4M・DLight・ENV-III）を差していれば、距離・照度・気温・湿度・気圧 も本物の値になります。Chrome か Edge で使えます。</p>
+        <p class="wx-status" id="dev-status">いまはシミュレーションの値で動いています。M5StickS3 を USB でつなぐと、傾き・揺れ・ボタンが本物の値になります。Grove のユニット（ToF4M・DLight・ENV-III）を差していれば、距離・室内の照度・室温・室内の湿度・気圧 も本物の値になります。Chrome か Edge で使えます。</p>
       </div>
     </section>
 
@@ -474,7 +474,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (rest.length) OUT_GROUPS[OUT_GROUPS.length - 1][1].push(["そのほか", rest]);
   }
   const OUT_ORDER = OUT_GROUPS.flatMap(([, subs]) => subs.flatMap(([, ks]) => ks));
-  const IN = { "時刻": "time", "時間": "time", "気温": "temp", "温度": "temp", "音量": "sound", "音": "sound", "低音": "bass", "中音": "midr", "高音": "treble", "音程": "pitch", "照度": "lux", "明るさ": "lux", "赤み": "red", "緑み": "green", "青み": "blue", "風": "wind", "風速": "wind", "風向": "winddir", "雨": "rain", "雪": "snow", "雲": "cloud", "湿度": "humid", "気圧": "press", "気配": "presence", "人": "presence", "ゆらぎ": "yuragi", "傾き": "tilt", "揺れ": "shake", "ボタン": "button", "距離": "dist" };
+  const IN = { "時刻": "time", "時間": "time", "気温": "temp", "温度": "temp", "音量": "sound", "音": "sound", "低音": "bass", "中音": "midr", "高音": "treble", "音程": "pitch", "照度": "lux", "明るさ": "lux", "赤み": "red", "緑み": "green", "青み": "blue", "風": "wind", "風速": "wind", "風向": "winddir", "雨": "rain", "雪": "snow", "雲": "cloud", "湿度": "humid", "室内の照度": "rlux", "部屋の明るさ": "rlux", "室温": "rtemp", "部屋の温度": "rtemp", "室内の湿度": "rhumid", "部屋の湿度": "rhumid", "気圧": "press", "気配": "presence", "人": "presence", "ゆらぎ": "yuragi", "傾き": "tilt", "揺れ": "shake", "ボタン": "button", "距離": "dist" };
   // 早見表：値が 0・0.5・1 のときの見え方
   const OUT_TABLE = {
     sky:   ["深夜", "正午", "深夜（0 と同じ）", "0.25 朝6時、0.75 夕方6時"],
@@ -542,15 +542,15 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   // 早見表：環境の実際の値と 0〜1
   const IN_TABLE = [
     ["時刻", "0時", "12時", "24時", "1時間 ≒ 0.042。6時 0.25、18時 0.75"],
-    ["気温", "−5°C 以下", "15°C", "35°C 以上", "10°C 0.375、25°C 0.75。M5StickS3 に Unit ENV-III を差していれば、その場の温度（天気より優先）"],
+    ["気温", "−5°C 以下", "15°C", "35°C 以上", "10°C 0.375、25°C 0.75"],
     ["音量", "30 dB 以下", "60 dB", "90 dB 以上", "静かな部屋 ≒ 35 dB（0.08）、話し声 ≒ 60 dB"],
-    ["照度", "0 lx", "約 31 lx", "1000 lx 以上", "対数で換算。夜の部屋 ≒ 10 lx（0.35）、明るい室内 ≒ 500 lx（0.9）。M5StickS3 に Unit DLight を差していれば、その lx（カメラより優先）"],
+    ["照度", "0 lx", "約 31 lx", "1000 lx 以上", "対数で換算。夜の部屋 ≒ 10 lx（0.35）、明るい室内 ≒ 500 lx（0.9）"],
     ["風", "0 m/s", "5 m/s", "10 m/s 以上", "そよ風 ≒ 2 m/s（0.2）"],
     ["風向", "北から", "南から", "北から（0 と同じ）", "0.25 東から、0.75 西から"],
     ["雨", "0 mm/h", "約 3.6 mm/h", "20 mm/h 以上", "対数で換算。小雨 ≒ 1 mm/h（0.23）"],
     ["雪", "0 cm/h", "約 1 cm/h", "5 cm/h 以上", "1 時間に積もる深さ。対数で換算。ちらつく雪 ≒ 0.2 cm/h（0.21）、大雪 ≒ 3 cm/h（0.85）"],
     ["雲", "0 %", "50 %", "100 %", ""],
-    ["湿度", "0 %", "50 %", "100 %", "M5StickS3 に Unit ENV-III を差していれば、その場の湿度（天気より優先）"],
+    ["湿度", "0 %", "50 %", "100 %", ""],
     ["低音", "30 dB 以下", "60 dB", "90 dB 以上", "20〜250 Hz の強さ。足音・エアコン・音楽のベース"],
     ["中音", "30 dB 以下", "60 dB", "90 dB 以上", "250〜2000 Hz の強さ。話し声・多くの楽器"],
     ["高音", "30 dB 以下", "60 dB", "90 dB 以上", "2000〜8000 Hz の強さ。拍手・鳥の声・食器の音"],
@@ -564,6 +564,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ["揺れ", "止まっている", "ゆっくり動かす", "強く振る", "M5StickS3 の動きの速さ。振るとすぐ上がり、ゆっくり下がる"],
     ["ボタン", "離している", "—", "押している", "M5StickS3 の正面のボタン"],
     ["距離", "2 cm", "約 28 cm", "4 m 以上", "Grove の距離センサー（Unit ToF4M か Unit Ultrasonic-I2C）。対数で換算。近いほど 0。近づくほど大きくしたいときは 反転"],
+    ["室内の照度", "0 lx", "約 31 lx", "1000 lx 以上", "M5StickS3 に差した Unit DLight の明るさ。照度（カメラ）と同じ換算。部屋の明るさ とも書ける"],
+    ["室温", "0°C 以下", "20°C", "40°C 以上", "M5StickS3 に差した Unit ENV-III の温度。25°C ≒ 0.63。気温（天気）とは別。部屋の温度 とも書ける"],
+    ["室内の湿度", "0 %", "50 %", "100 %", "M5StickS3 に差した Unit ENV-III の湿度。湿度（天気）とは別。部屋の湿度 とも書ける"],
     ["気圧", "960 hPa 以下", "1000 hPa", "1040 hPa 以上", "M5StickS3 に Unit ENV-III を差したときの気圧。低気圧が来ると下がる。標高の高い場所では低めに出る"]
   ];
   // 環境のカテゴリー：値がどこから来るか
@@ -572,7 +575,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ["天気", "天気につなぐ", ["気温", "風", "風向", "雨", "雪", "雲", "湿度"]],
     ["音", "マイクをつなぐ", ["音量", "低音", "中音", "高音", "音程"]],
     ["光", "カメラをつなぐ", ["照度", "赤み", "緑み", "青み"]],
-    ["センサー", "センサーをつなぐ", ["傾き", "揺れ", "ボタン", "距離", "気圧"]]
+    ["センサー", "センサーをつなぐ", ["傾き", "揺れ", "ボタン", "距離", "室内の照度", "室温", "室内の湿度", "気圧"]]
   ];
   const IN_LIST = IN_GROUPS.flatMap((g) => g[2]);
   const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "大きさ", "倍音", "五度", "歩く", "くり返す", "繰り返す", "と", "から"];
@@ -1314,13 +1317,18 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     snow:  { label: "雪",   unit: "cm/h", min: 0, max: 5, step: 0.1, spread: 0, dec: 1 },
     cloud: { label: "雲",   unit: "%", min: 0, max: 100, step: 1, spread: 20, dec: 0 },
     humid: { label: "湿度", unit: "%", min: 0, max: 100, step: 1, spread: 8, dec: 0 },
-    press: { label: "気圧", unit: "hPa", min: 960, max: 1040, step: 0.1, spread: 0.8, dec: 1 },
     tilt:  { label: "傾き", unit: "°", min: -90, max: 90, step: 1, spread: 6, dec: 0 },
     shake: { label: "揺れ", unit: "%", min: 0, max: 100, step: 1, spread: 3, dec: 0 },
     button: { label: "ボタン", unit: "", min: 0, max: 1, step: 1, spread: 0, dec: 0 },
-    dist:  { label: "距離", unit: "cm", min: 2, max: 400, step: 1, spread: 0, dec: 0 }
+    dist:  { label: "距離", unit: "cm", min: 2, max: 400, step: 1, spread: 0, dec: 0 },
+    rlux:  { label: "室内の照度", unit: "lx", min: 0, max: 1000, step: 1, spread: 0, dec: 0 },
+    rtemp: { label: "室温", unit: "°C", min: 0, max: 40, step: 0.1, spread: 0.3, dec: 1 },
+    rhumid: { label: "室内の湿度", unit: "%", min: 0, max: 100, step: 1, spread: 2, dec: 0 },
+    press: { label: "気圧", unit: "hPa", min: 960, max: 1040, step: 0.1, spread: 0.8, dec: 1 }
   };
-  const DEV_KEYS = ["tilt", "shake", "button", "dist", "lux", "temp", "humid", "press"];   // M5StickS3（USB）から取るもの。Grove のユニットの値は、天気やカメラより優先する
+  const DEV_KEYS = ["tilt", "shake", "button", "dist", "rlux", "rtemp", "rhumid", "press"];   // M5StickS3（USB）から取るもの
+  // M5StickS3 が送る名前と違うもの（照度・気温・湿度は、カメラや天気の言葉と分けている）
+  const DEV_FIELD = { rlux: "lux", rtemp: "temp", rhumid: "humid" };
   const WEATHER_KEYS = ["temp", "wind", "winddir", "rain", "snow", "cloud", "humid"];
   const KEYS = Object.keys(S);
   const MIC_KEYS = ["sound", "bass", "midr", "treble", "pitch"];   // マイクから取るもの
@@ -1335,11 +1343,13 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       case "red": return (h >= 16 && h < 19) ? 25 : 8;      // 夕方は赤っぽい
       case "green": return (h >= 9 && h < 16) ? 12 : 6;
       case "blue": return (h >= 19 || h < 6) ? 22 : 14;     // 夜は青っぽい
-      case "lux": if (h >= 7 && h < 17) return 520; if ((h >= 5.5 && h < 7) || (h >= 17 && h < 19)) return 160; return 45;
+      case "lux": case "rlux": if (h >= 7 && h < 17) return 520; if ((h >= 5.5 && h < 7) || (h >= 17 && h < 19)) return 160; return 45;
       case "winddir": return 270;
       case "cloud": return 40;
       case "humid": return 60;
       case "press": return 1013;
+      case "rtemp": return 22;
+      case "rhumid": return 50;
       case "rain": return 0;
       case "snow": return 0;
       case "tilt": return 0;
@@ -1352,7 +1362,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   function newTarget(key) {
     const s = S[key], h = hourNow();
     let v;
-    if (key === "lux") v = baseline("lux", h) * Math.exp(randn() * 0.35);
+    if (key === "lux" || key === "rlux") v = baseline("lux", h) * Math.exp(randn() * 0.35);
     else if (key === "sound" && Math.random() < 0.12) v = 62 + Math.random() * 16;
     else if ((key === "midr" || key === "treble") && Math.random() < 0.1) v = 55 + Math.random() * 18;
     else if (key === "pitch") v = 220 * Math.exp(randn() * 0.55);   // 声や物音くらいの高さを、ときどき跳ばす
@@ -1379,7 +1389,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   });
   $("in-time").addEventListener("input", (e) => { time.mode = "manual"; time.manual = parseFloat(e.target.value); uiTick(); });
   $("btn-now").addEventListener("click", () => { time.mode = "real"; uiTick(); });
-  // 値をどこから取るかを選び直す。優先する順：マイク → センサー（M5StickS3）→ カメラ → 天気 → シミュレーション
+  // 値をどこから取るかを選び直す（マイク・センサー・カメラ・天気のどれかにつながっていればそれ、なければシミュレーション）
   function autoSrc(k) {
     if (MIC_KEYS.includes(k) && mic.on) { S[k].mode = "mic"; }
     else if (DEV_KEYS.includes(k) && dev.on && dev.seen[k]) { S[k].mode = "device"; }
@@ -1430,13 +1440,16 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       snow: clamp(Math.log(1 + S.snow.value / 0.2) / Math.log(26), 0, 1),   // 0〜5 cm/h を対数で
       cloud: clamp(S.cloud.value / 100, 0, 1),
       humid: clamp(S.humid.value / 100, 0, 1),
-      press: clamp((S.press.value - 960) / 80, 0, 1),   // 960〜1040 hPa
       presence: presence.p,
       yuragi: clamp(0.5 + noise(tSec * 0.035, 3.7, 9.1) * 1.1, 0, 1),
       tilt: clamp((S.tilt.value + 90) / 180, 0, 1),
       shake: clamp(S.shake.value / 100, 0, 1),
       button: clamp(S.button.value, 0, 1),
-      dist: clamp(Math.log(S.dist.value / 2) / Math.log(200), 0, 1)   // 2 cm〜4 m を対数で
+      dist: clamp(Math.log(S.dist.value / 2) / Math.log(200), 0, 1),   // 2 cm〜4 m を対数で
+      rlux: clamp(Math.log10(S.rlux.value + 1) / 3, 0, 1),            // 照度と同じ換算
+      rtemp: clamp(S.rtemp.value / 40, 0, 1),                          // 0〜40 °C
+      rhumid: clamp(S.rhumid.value / 100, 0, 1),
+      press: clamp((S.press.value - 960) / 80, 0, 1)                   // 960〜1040 hPa
     };
   }
   function evalBinding(b, env, dtSec) {
@@ -2033,7 +2046,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         if (typeof map[k] !== "number") return;
         const v = clamp(map[k], S[k].min, S[k].max);
         weather.values[k] = v;
-        if (S[k].mode !== "manual" && S[k].mode !== "device") { S[k].mode = "weather"; S[k].target = v; }
+        if (S[k].mode !== "manual") { S[k].mode = "weather"; S[k].target = v; }
       });
       weather.connected = true;
       const t = (c.time || "").slice(11, 16);
@@ -2263,7 +2276,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   }
   function begin(kind) {
     light.on = true; light.kind = kind;
-    if (S.lux.mode !== "manual" && S.lux.mode !== "device") S.lux.mode = "light";
+    if (S.lux.mode !== "manual") S.lux.mode = "light";
     if (kind === "camera") CAM_COLOR_KEYS.forEach((k) => { if (S[k].mode !== "manual") S[k].mode = "light"; });
     try { localStorage.setItem("soyogi-light", kind); } catch (e) {}
     setL(kind === "sensor"
@@ -3541,7 +3554,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 
   /* ================= Device（M5StickS3 を USB で） =================
      M5StickS3 が 1 行に 1 つ送ってくる JSON を読む：{"tilt":-12.5,"shake":4.2,"button":0,"dist":153.2,"lux":320,"temp":22.4,"humid":48,"press":1008.6,"batt":87,"usb":1}
-     tilt は度（-90〜90）、shake は 0〜100、button は 0 か 1、dist は cm、lux は lx、temp は °C、humid は %、press は hPa
+     tilt は度（-90〜90）、shake は 0〜100、button は 0 か 1、dist は cm、lux は lx（室内の照度）、temp は °C（室温）、humid は %（室内の湿度）、press は hPa
      （dist〜press は Grove のユニットがあるときだけ）。batt は電池の残り（%）、usb は USB から給電中なら 1。
      値を受け取るだけで、記録も送信もしない。 */
   const dev = { on: false, port: null, reader: null, seen: {}, at: {}, last: 0, batt: null, usb: null };
@@ -3552,7 +3565,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (!d || typeof d !== "object") return;
     dev.last = performance.now();
     DEV_KEYS.forEach((k) => {
-      const v = d[k];
+      const v = d[DEV_FIELD[k] || k];
       if (typeof v !== "number" || !isFinite(v)) return;
       const s = S[k];
       dev.at[k] = dev.last;

@@ -6,8 +6,8 @@
 //   shake  … 揺れ（0〜100）。振るとすぐ上がり、ゆっくり下がる
 //   button … 正面のボタン（押している 1、離している 0）
 //   dist   … 距離（cm）。Unit ToF4M か Unit Ultrasonic-I2C があるときだけ
-//   lux    … 照度（lx）。Unit DLight があるときだけ
-//   temp   … 温度（°C）、humid … 湿度（%）、press … 気圧（hPa）。Unit ENV-III があるときだけ
+//   lux    … 照度（lx）。Unit DLight があるときだけ（そよぎ（仮）の言葉は「室内の照度」）
+//   temp   … 温度（°C）、humid … 湿度（%）、press … 気圧（hPa）。Unit ENV-III があるときだけ（言葉は「室温」「室内の湿度」「気圧」）
 //   batt   … 電池の残り（%）、usb … USB から電気が来ていれば 1
 //
 // ユニットは Grove 端子に 1 つ差すか、Unit PaHub v2.1 につないで同時に使う。
