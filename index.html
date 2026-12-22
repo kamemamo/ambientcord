@@ -290,6 +290,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         <button class="btn" type="button" data-preset="harm">倍音の輪</button>
         <button class="btn" type="button" data-preset="nap">うたた寝</button>
         <button class="btn" type="button" data-preset="room">部屋の気配</button>
+        <button class="btn" type="button" data-preset="desk">机を叩く</button>
         <button class="btn" type="button" id="btn-copy">コピー</button>
       </div>
     </section>
@@ -1172,6 +1173,17 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
 音の揺れ   ← 0.8                   # 息に合わせて満ち引きし、脈の速さも少し伸び縮みする
 音の距離   ← 0.5
 風鈴       ← 風 × 0.4   大きさ 0.4  # ときどき、遠くで
+`,
+    desk: `# 机を叩く：叩くと水滴が落ち、渦が巻いてほどける（MacBook で mac-sensor を動かし、「音を鳴らす」を押す）
+空         ← 時刻
+線の色     ← 叩く ゆっくり 2 × 5   藍 … 金 # 叩くと、線が金色を帯びて、藍に戻る
+渦         ← 叩く ゆっくり 1 × 3           # 叩くと、渦が巻いてほどける
+粒         ← 叩く ゆっくり 3 × 6           # ゆっくり をかけると小さくなる分を、× で戻す
+乱れ       ← 振動 ゆっくり 2               # 机が揺れると、流れが細かく乱れる
+軌跡       ← 0.7
+水琴窟     ← 叩く                          # 叩いた瞬間に、水滴が 1 つ落ちる
+和音       ← 0.3
+音の距離   ← 0.6
 `,
     room: `# 部屋の気配：その場の明るさ・温度・湿度・気圧と、近づく人で動く（M5StickS3 に ToF4M・DLight・ENV-III をつなぎ、「センサーをつなぐ」と「音を鳴らす」を押す）
 空         ← 室内の照度 × 0.5 ゆっくり 5    # 明るい部屋は昼の空、暗い部屋は夜の空
