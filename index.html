@@ -336,6 +336,13 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         </div>
         <p class="wx-status" id="dev-status">いまはシミュレーションの値で動いています。M5StickS3 を USB でつなぐと、傾き・揺れ・ボタンが本物の値になります。Grove のユニット（ToF4M・DLight・ENV-III）を差していれば、距離・室内の照度・室温・室内の湿度・気圧 も本物の値になります。Chrome か Edge で使えます。</p>
       </div>
+      <div class="wx">
+        <p class="label">振動をつなぐ（MacBook の内蔵センサー）</p>
+        <div class="wx-form">
+          <button class="btn" type="button" id="mac-btn" aria-pressed="false">振動をつなぐ</button>
+        </div>
+        <p class="wx-status" id="mac-status">いまはシミュレーションの値で動いています。MacBook で受け渡しのプログラム（<a href="https://github.com/kamemamo/ambientcord/tree/main/mac-sensor" target="_blank" rel="noopener">mac-sensor</a>）を動かしてつなぐと、机の揺れが 振動 に、机を叩いた瞬間が 叩く になります。</p>
+      </div>
     </section>
 
     <section class="a-values" aria-label="いまの値">
@@ -475,7 +482,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (rest.length) OUT_GROUPS[OUT_GROUPS.length - 1][1].push(["そのほか", rest]);
   }
   const OUT_ORDER = OUT_GROUPS.flatMap(([, subs]) => subs.flatMap(([, ks]) => ks));
-  const IN = { "時刻": "time", "時間": "time", "気温": "temp", "温度": "temp", "音量": "sound", "音": "sound", "低音": "bass", "中音": "midr", "高音": "treble", "音程": "pitch", "照度": "lux", "明るさ": "lux", "赤み": "red", "緑み": "green", "青み": "blue", "風": "wind", "風速": "wind", "風向": "winddir", "雨": "rain", "雪": "snow", "雲": "cloud", "湿度": "humid", "室内の照度": "rlux", "部屋の明るさ": "rlux", "室温": "rtemp", "部屋の温度": "rtemp", "室内の湿度": "rhumid", "部屋の湿度": "rhumid", "気圧": "press", "気配": "presence", "人": "presence", "ゆらぎ": "yuragi", "傾き": "tilt", "揺れ": "shake", "ボタン": "button", "距離": "dist" };
+  const IN = { "時刻": "time", "時間": "time", "気温": "temp", "温度": "temp", "音量": "sound", "音": "sound", "低音": "bass", "中音": "midr", "高音": "treble", "音程": "pitch", "照度": "lux", "明るさ": "lux", "赤み": "red", "緑み": "green", "青み": "blue", "風": "wind", "風速": "wind", "風向": "winddir", "雨": "rain", "雪": "snow", "雲": "cloud", "湿度": "humid", "室内の照度": "rlux", "部屋の明るさ": "rlux", "室温": "rtemp", "部屋の温度": "rtemp", "室内の湿度": "rhumid", "部屋の湿度": "rhumid", "気圧": "press", "気配": "presence", "人": "presence", "ゆらぎ": "yuragi", "傾き": "tilt", "揺れ": "shake", "ボタン": "button", "距離": "dist", "振動": "vib", "叩く": "tap", "たたく": "tap" };
   // 早見表：値が 0・0.5・1 のときの見え方
   const OUT_TABLE = {
     sky:   ["深夜", "正午", "深夜（0 と同じ）", "0.25 朝6時、0.75 夕方6時"],
@@ -568,7 +575,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ["室内の照度", "0 lx", "約 31 lx", "1000 lx 以上", "M5StickS3 に差した Unit DLight の明るさ。照度（カメラ）と同じ換算。部屋の明るさ とも書ける"],
     ["室温", "0°C 以下", "20°C", "40°C 以上", "M5StickS3 に差した Unit ENV-III の温度。25°C ≒ 0.63。気温（天気）とは別。部屋の温度 とも書ける"],
     ["室内の湿度", "0 %", "50 %", "100 %", "M5StickS3 に差した Unit ENV-III の湿度。湿度（天気）とは別。部屋の湿度 とも書ける"],
-    ["気圧", "960 hPa 以下", "1000 hPa", "1040 hPa 以上", "M5StickS3 に Unit ENV-III を差したときの気圧。低気圧が来ると下がる。標高の高い場所では低めに出る"]
+    ["気圧", "960 hPa 以下", "1000 hPa", "1040 hPa 以上", "M5StickS3 に Unit ENV-III を差したときの気圧。低気圧が来ると下がる。標高の高い場所では低めに出る"],
+    ["振動", "1 mg 以下（静かな机）", "10 mg", "100 mg 以上", "MacBook の内蔵センサーで測った、机や床の揺れの大きさ。対数で換算。すぐ上がり、ゆっくり下がる。キーを打つ揺れも入る"],
+    ["叩く", "叩いていない", "ふつうに叩いた瞬間", "強く叩いた瞬間", "MacBook を置いた机を叩くと跳ね上がり、1〜2 秒で消える。水琴窟・風鈴・ししおどし とつなぐと、叩いた瞬間に鳴る。たたく とも書ける"]
   ];
   // 環境のカテゴリー：値がどこから来るか
   const IN_GROUPS = [
@@ -576,7 +585,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ["天気", "天気につなぐ", ["気温", "風", "風向", "雨", "雪", "雲", "湿度"]],
     ["音", "マイクをつなぐ", ["音量", "低音", "中音", "高音", "音程"]],
     ["光", "カメラをつなぐ", ["照度", "赤み", "緑み", "青み"]],
-    ["センサー", "センサーをつなぐ", ["傾き", "揺れ", "ボタン", "距離", "室内の照度", "室温", "室内の湿度", "気圧"]]
+    ["センサー", "センサーをつなぐ", ["傾き", "揺れ", "ボタン", "距離", "室内の照度", "室温", "室内の湿度", "気圧"]],
+    ["振動", "振動をつなぐ", ["振動", "叩く"]]
   ];
   const IN_LIST = IN_GROUPS.flatMap((g) => g[2]);
   const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "大きさ", "倍音", "五度", "歩く", "くり返す", "繰り返す", "と", "から"];
@@ -1336,8 +1346,11 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     rlux:  { label: "室内の照度", unit: "lx", min: 0, max: 1000, step: 1, spread: 0, dec: 0 },
     rtemp: { label: "室温", unit: "°C", min: 0, max: 40, step: 0.1, spread: 0.3, dec: 1 },
     rhumid: { label: "室内の湿度", unit: "%", min: 0, max: 100, step: 1, spread: 2, dec: 0 },
-    press: { label: "気圧", unit: "hPa", min: 960, max: 1040, step: 0.1, spread: 0.8, dec: 1 }
+    press: { label: "気圧", unit: "hPa", min: 960, max: 1040, step: 0.1, spread: 0.8, dec: 1 },
+    vib:   { label: "振動", unit: "mg", min: 0, max: 100, step: 0.1, spread: 0.3, dec: 1 },
+    tap:   { label: "叩く", unit: "%", min: 0, max: 100, step: 1, spread: 0, dec: 0 }
   };
+  const MAC_KEYS = ["vib", "tap"];   // MacBook の内蔵センサーから取るもの
   const DEV_KEYS = ["tilt", "shake", "button", "dist", "rlux", "rtemp", "rhumid", "press"];   // M5StickS3（USB）から取るもの
   // M5StickS3 が送る名前と違うもの（照度・気温・湿度は、カメラや天気の言葉と分けている）
   const DEV_FIELD = { rlux: "lux", rtemp: "temp", rhumid: "humid" };
@@ -1368,6 +1381,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       case "shake": return 4;
       case "button": return 0;
       case "dist": return 250;
+      case "vib": return 1.2;
+      case "tap": return 0;
       default: return 2.4;
     }
   }
@@ -1381,6 +1396,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     else if (key === "rain") v = Math.random() < 0.08 ? 0.5 + Math.random() * 3 : 0;
     else if (key === "snow") v = Math.random() < (S.temp.value < 3 ? 0.12 : 0.03) ? 0.2 + Math.random() * 1.5 : 0;   // 寒いほど降りやすい
     else if (key === "dist") v = Math.random() < 0.1 ? 30 + Math.random() * 90 : 250 + randn() * 30;   // ときどき人が近づく
+    else if (key === "vib") v = Math.random() < 0.15 ? 4 + Math.random() * 20 : 1.2 + randn() * 0.3;   // ときどき、机に何か置いたくらい揺れる
+    else if (key === "tap") { v = 0; if (S.tap.value != null && Math.random() < 0.3) tapHit(35 + Math.random() * 55); }   // ときどき叩かれる
     else if (key === "button") v = Math.random() < 0.03 ? 1 : 0;
     else v = baseline(key, h) + randn() * s.spread;
     s.target = clamp(v, s.min, s.max);
@@ -1398,6 +1415,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   KEYS.forEach((k) => {
     const inp = $("in-" + k);
     inp.addEventListener("input", () => { const s = S[k]; s.mode = "manual"; s.value = s.target = parseFloat(inp.value); uiTick(); });
+    if (k === "tap") inp.addEventListener("change", () => soundHit(parseFloat(inp.value) / 100));   // 手で動かしたときは、つまみを離したところで叩いたことにする
   });
   $("in-time").addEventListener("input", (e) => { time.mode = "manual"; time.manual = parseFloat(e.target.value); uiTick(); });
   $("btn-now").addEventListener("click", () => { time.mode = "real"; uiTick(); });
@@ -1405,6 +1423,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   function autoSrc(k) {
     if (MIC_KEYS.includes(k) && mic.on) { S[k].mode = "mic"; }
     else if (DEV_KEYS.includes(k) && dev.on && dev.seen[k]) { S[k].mode = "device"; }
+    else if (MAC_KEYS.includes(k) && mac.live) { S[k].mode = "mac"; if (k === "tap") S[k].target = 0; }
     else if (k === "lux" && light.on) { S[k].mode = "light"; if (light.lux != null) S[k].target = light.lux; }
     else if (CAM_COLOR_KEYS.includes(k) && light.on && light.kind === "camera") { S[k].mode = "light"; }
     else if (weather.connected && WEATHER_KEYS.includes(k) && weather.values[k] != null) { S[k].mode = "weather"; S[k].target = weather.values[k]; }
@@ -1461,7 +1480,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       rlux: clamp(Math.log10(S.rlux.value + 1) / 3, 0, 1),            // 照度と同じ換算
       rtemp: clamp(S.rtemp.value / 40, 0, 1),                          // 0〜40 °C
       rhumid: clamp(S.rhumid.value / 100, 0, 1),
-      press: clamp((S.press.value - 960) / 80, 0, 1)                   // 960〜1040 hPa
+      press: clamp((S.press.value - 960) / 80, 0, 1),                  // 960〜1040 hPa
+      vib: clamp(Math.log10(Math.max(S.vib.value, 1)) / 2, 0, 1),      // 1〜100 mg を対数で
+      tap: clamp(S.tap.value / 100, 0, 1)
     };
   }
   function evalBinding(b, env, dtSec) {
@@ -1974,7 +1995,8 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (mic.on) micTick(dtf);
     const fast = 1 - Math.pow(0.82, dtf);   // マイクは息や拍手にすぐ応えるように
     const lightEase = 1 - Math.pow(0.96, dtf);   // 明かりを点けた・消したが1秒ほどで伝わるように
-    KEYS.forEach((k) => { const s = S[k]; if (s.mode !== "manual") s.value += (s.target - s.value) * (s.mode === "mic" || s.mode === "device" ? fast : s.mode === "light" ? lightEase : ease); });
+    if (S.tap.mode !== "manual") S.tap.value *= Math.exp(-dtSec / 0.5);   // 叩いた瞬間に跳ね上がった値が、すっと引く
+    KEYS.forEach((k) => { const s = S[k]; if (s.mode !== "manual" && k !== "tap") s.value += (s.target - s.value) * (s.mode === "mic" || s.mode === "device" || s.mode === "mac" ? fast : s.mode === "light" ? lightEase : ease); });
     if (now - presence.last > 500) presence.p = Math.max(0, presence.p - 0.006 * dtf);
     ENV = envValues(tSec);
     OUT_ORDER.forEach((k) => {
@@ -2018,7 +2040,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       const s = S[k];
       $("num-" + k).textContent = s.value.toFixed(s.dec);
       if (s.mode === "auto") $("in-" + k).value = s.value.toFixed(s.dec);
-      setChip($("chip-" + k), s.mode === "auto" ? "sim" : (s.mode === "weather" || s.mode === "mic" || s.mode === "light" || s.mode === "device") ? "real" : "manual", s.mode === "auto" ? "シミュ" : s.mode === "weather" ? "実測" : s.mode === "mic" ? "マイク" : s.mode === "device" ? "機器" : s.mode === "light" ? (light.kind === "sensor" ? "センサー" : "カメラ") : "手動");
+      setChip($("chip-" + k), s.mode === "auto" ? "sim" : (s.mode === "weather" || s.mode === "mic" || s.mode === "light" || s.mode === "device" || s.mode === "mac") ? "real" : "manual", s.mode === "auto" ? "シミュ" : s.mode === "weather" ? "実測" : s.mode === "mic" ? "マイク" : s.mode === "device" ? "機器" : s.mode === "mac" ? "Mac" : s.mode === "light" ? (light.kind === "sensor" ? "センサー" : "カメラ") : "手動");
     });
     const here = presence.p > 0.15;
     $("num-presence").textContent = here ? "あり" : "なし";
@@ -2958,13 +2980,13 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   }
   /* 水琴窟：地中の甕に落ちる水滴。落ちた瞬間の小さな雑音と、少し低いところからすべり上がって響く音を、
      甕のこだまに通す。音の高さは和音の音（6 割）か旋法の音で、高い音域から選ぶ */
-  function playDrop(t, mode, m, small) {
+  function playDrop(t, mode, m, small, amp = 1) {
     const ac = snd.ac;
     const deg = snd.chord.length && Math.random() < 0.6 ? any(snd.chord) : Math.floor(Math.random() * 7);
     let midi = noteOf(mode, deg, 1 + (Math.random() < 0.45 ? 1 : 0));
     while (midi > 96) midi -= 12;
     while (midi < 72) midi += 12;
-    const f = mtof(midi), vel = (small ? 0.4 : 1) * 0.07 * (0.6 + 0.4 * snd.vs.drop()) * volOf("ssui");
+    const f = mtof(midi), vel = (small ? 0.4 : 1) * 0.07 * (0.6 + 0.4 * snd.vs.drop()) * amp * volOf("ssui");
     if (vel < 1e-5) return;
     const dec = lerp(3.2, 1.6, m.inten) * (0.8 + 0.4 * Math.random()) * lerp(1, 0.55, m.crisp);
     const pan = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
@@ -2979,8 +3001,19 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     });
     click(t, vel * 0.25 * lerp(1, 2, m.crisp), 3200, pan);
   }
+  /* 叩いた瞬間に鳴らす：水琴窟・風鈴・ししおどし を 叩く とつないだとき。間隔まかせにせず、叩くたびに 1 つ鳴らす */
+  const tapLine = (k) => { const b = program[k]; return !!b && b.sources.some((x) => x.key === "tap") && !b.mods.some((x) => x.op === "inv"); };
+  const tapOnly = (k) => tapLine(k) && program[k].sources.every((x) => x.key === "tap");   // ほかの環境と混ぜていなければ、叩いたときだけ鳴る
+  const soloed = (k) => solo != null && program[k].line !== solo;
+  function soundHit(a) {   // a は叩いた強さ（0〜1）
+    if (!snd.on || !snd.ac || snd.ac.state !== "running" || !(a > 0)) return;
+    const t = snd.ac.currentTime + 0.005, m = mood();
+    if (tapLine("ssui") && !soloed("ssui")) playDrop(t, modeNow()[1], m, false, lerp(0.35, 1.5, a));
+    if (tapLine("sfurin") && !soloed("sfurin")) playFurin(t, (snd.root || ROOT) + (Math.random() < 0.6 ? 31 : 36), 0.045 * lerp(0.35, 1.3, a), m.crisp);
+    if (tapLine("sshishi") && !soloed("sshishi")) knock(t, lerp(0.25, 1, a), m);
+  }
   function dropTick(t, mode, m) {
-    const v = program.ssui ? clamp(P.ssui, 0, 1) : 0;
+    const v = program.ssui && !tapOnly("ssui") ? clamp(P.ssui, 0, 1) : 0;
     if (v < 0.02) { snd.nextDrop = Math.max(snd.nextDrop, t + 0.5); return; }
     if (t + 0.1 < snd.nextDrop) return;
     const at = Math.max(t, snd.nextDrop);
@@ -3010,7 +3043,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     click(t, vel * 0.3 * lerp(1, 1.8, c), 6000, pan);
   }
   function furinTick(t, m) {
-    const v = program.sfurin ? clamp(P.sfurin, 0, 1) : 0;
+    const v = program.sfurin && !tapOnly("sfurin") ? clamp(P.sfurin, 0, 1) : 0;
     if (v < 0.02) { snd.gustEnd = 0; snd.nextGust = Math.max(snd.nextGust, t + 1); return; }
     const kick = program.swind && snd.windG > 0.8 && snd.windPrev <= 0.8;   // 風の音 も書いたときは、強い風が来たら風鈴も鳴る
     if (t >= snd.gustEnd && (t >= snd.nextGust || kick)) {   // 風が来る：1.5〜5 秒ふくらんで消える。強いほど、次の風が早く来る
@@ -3157,7 +3190,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
      だいたい同じ間隔で鳴るので、耳は「そろそろ来る」と待つ。けれど水の流れが 1/f ゆらぎで揺れるので、早まったり遅れたりし、
      ときどき二度打つ・弱く当たる・傾きかけて戻る。たまっていく水の音は、筒の中の空気が短くなるにつれて少しずつ高くなる */
   function shishiTick(t, d, m) {
-    const v = program.sshishi ? clamp(P.sshishi, 0, 1) : 0;
+    const v = program.sshishi && !tapOnly("sshishi") ? clamp(P.sshishi, 0, 1) : 0;
     if (v < 0.02) { snd.shFill = Math.min(snd.shFill, 0.5); return; }
     const per = lerp(32, 6, Math.pow(v, 0.8));                  // 流れがいつも通りのときの間隔（秒）
     const flow = 0.5 + 1.0 * snd.shF(d);                        // 水の流れ：0.5〜1.5 倍に、ゆっくり揺れる
@@ -3654,6 +3687,62 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   }, 1000);
   setInterval(() => { if (dev.on && dev.last && performance.now() - dev.last > 3000) { dev.seen = {}; DEV_KEYS.forEach((k) => { if (S[k].mode === "device") autoSrc(k); }); dev.last = 0; setD("センサーから値が届いていません。M5StickS3 の電源と、書き込んだプログラムを確かめてください。", "err"); } }, 1000);
 
+  /* ================= Mac（MacBook の内蔵センサー） =================
+     ブラウザは内蔵センサーを直接読めないので、同じ Mac で動かす mac-sensor/soyogi_mac.py から受け取る。
+     {"vib":1.24} は振動の大きさ（mg、1 秒に 20 回）、{"hit":64} は叩いた瞬間の強さ（1〜100）。
+     値を受け取るだけで、記録も送信もしない。 */
+  const MAC_PORT = 8766;
+  const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const macServed = isLocal && !!document.querySelector('meta[name="soyogi-mac"]');   // このページ自体を、受け渡しのプログラムが出している
+  const mac = { on: false, live: false, es: null, last: 0 };
+  function tapHit(v) {
+    if (S.tap.mode === "manual") return;
+    S.tap.value = Math.max(S.tap.value, v);
+    soundHit(v / 100);
+  }
+  function setMac(text, kind) { const el = $("mac-status"); el.textContent = text; el.className = "wx-status" + (kind ? " " + kind : ""); }
+  function macUI() { const b = $("mac-btn"); b.textContent = mac.on ? "振動を止める" : "振動をつなぐ"; b.setAttribute("aria-pressed", mac.on ? "true" : "false"); }
+  function macLive(on) {
+    if (mac.live === on) return;
+    mac.live = on;
+    MAC_KEYS.forEach((k) => { if (S[k].mode !== "manual") autoSrc(k); });
+    if (on) setMac("MacBook の内蔵センサーにつながっています。振動・叩く は本物の値で動きます。机を叩いてみてください。", "ok");
+  }
+  const MAC_HELP = `受け渡しのプログラムにつながりません。MacBook で python3 mac-sensor/soyogi_mac.py を動かし、http://localhost:${MAC_PORT}/ を開いてください（つながるまで待っています）。`;
+  function startMac() {
+    if (mac.on) return;
+    mac.on = true; mac.last = performance.now(); macUI();
+    setMac("つないでいます…");
+    openMac();
+  }
+  function openMac() {
+    if (!mac.on) return;
+    const es = mac.es = new EventSource(macServed ? "/events" : `http://127.0.0.1:${MAC_PORT}/events`);
+    es.onmessage = (e) => {
+      if (es !== mac.es) return;
+      let d; try { d = JSON.parse(e.data); } catch (err) { return; }
+      if (!d || typeof d !== "object") return;
+      mac.last = performance.now();
+      macLive(true);
+      if (typeof d.vib === "number" && isFinite(d.vib) && S.vib.mode !== "manual") S.vib.target = clamp(d.vib, S.vib.min, S.vib.max);
+      if (typeof d.hit === "number" && isFinite(d.hit)) tapHit(clamp(d.hit, 0, 100));
+    };
+    es.onerror = () => {
+      if (es !== mac.es || !mac.on) return;
+      if (!mac.live) setMac(MAC_HELP, "err");
+      if (es.readyState === 2) { mac.es = null; setTimeout(() => { if (mac.on && !mac.es) openMac(); }, 3000); }   // ブラウザがあきらめたときも、つなぎ直す
+    };
+  }
+  function endMac() {
+    if (mac.es) mac.es.close();
+    Object.assign(mac, { on: false, es: null });
+    macLive(false); macUI();
+    setMac("振動を止めました。シミュレーションの値に戻っています。");
+  }
+  $("mac-btn").addEventListener("click", () => (mac.on ? endMac() : startMac()));
+  // 値が 3 秒届かなければ、シミュレーションに戻す。また届けば、本物の値に戻る
+  setInterval(() => { if (mac.live && performance.now() - mac.last > 3000) { macLive(false); setMac(MAC_HELP, "err"); } }, 1000);
+
   /* ================= Display mode（展示モード） ================= */
   // リンクの # の後ろに設定を入れる：
   //   #show&code=<コード>&place=札幌&mic=1&light=1&micgain=0&luxgain=0&cap=1&lite=1
@@ -3732,6 +3821,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (snd.on) q.push("sound=1");
     if (light.on) q.push("light=1", "luxgain=" + light.gain);
     if (dev.on) q.push("dev=1");
+    if (mac.on) q.push("mac=1");
     if (view.cap) q.push("cap=1");
     if (view.lite) q.push("lite=1");
     return base + "#" + q.join("&");
@@ -3741,7 +3831,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     try { await navigator.clipboard.writeText(url); b.textContent = "コピーしました"; }
     catch (err) { window.prompt("このリンクをコピーしてください", url); }
     st.hidden = false; st.className = "wx-status";
-    st.textContent = "いまのコード" + (url.includes("place=") ? "・天気の場所" : "") + (url.includes("mic=1") ? "・マイク" : "") + (url.includes("light=1") ? "・明るさ" : "") + (url.includes("dev=1") ? "・センサー" : "") + "の設定が入った、展示モードで開くリンクです。ラズパイのブラウザで開くと、そのまま展示が始まります。";
+    st.textContent = "いまのコード" + (url.includes("place=") ? "・天気の場所" : "") + (url.includes("mic=1") ? "・マイク" : "") + (url.includes("light=1") ? "・明るさ" : "") + (url.includes("dev=1") ? "・センサー" : "") + (url.includes("mac=1") ? "・振動" : "") + "の設定が入った、展示モードで開くリンクです。ラズパイのブラウザで開くと、そのまま展示が始まります。";
     setTimeout(() => (b.textContent = "展示用リンクをコピー"), 1600);
   });
 
@@ -3867,8 +3957,11 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     if (HP.get("mic") === "1") startMic();
     if (HP.get("light") === "1") startLight();
     if (HP.get("dev") === "1") autoDev();
+    if (HP.get("mac") === "1") startMac();
     if (HP.get("sound") === "1") startSound(true);
   }
+
+  if (macServed) startMac();   // 受け渡しのプログラムから開いたときは、ボタンを押さなくてもつなぐ
 
   /* ================= Start ================= */
   let initial = PRESETS.window;
