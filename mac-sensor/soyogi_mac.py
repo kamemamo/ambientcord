@@ -24,6 +24,7 @@ import re
 import sys
 import threading
 import time
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -239,8 +240,10 @@ def open_sensor():
     return s
 
 
-def run(hub: Hub, sensitivity: float, watch: bool) -> None:
+def run(hub: Hub, sensitivity: float, watch: bool, url: str = "") -> None:
     sensor, det = open_sensor(), Detector(sensitivity)
+    if url:              # センサーを開けてから、ページを開く
+        webbrowser.open(url)
     last_send = last_data = time.monotonic()
     hits_n, last_hit = 0, 0
     try:
@@ -281,6 +284,7 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=PORT, help="待ち受ける番号（既定 %d）。変えたときは http://localhost:番号/ を開く" % PORT)
     ap.add_argument("--sensitivity", type=float, default=1.0, help="感度。大きいほど弱く叩いても拾う（既定 1.0）")
     ap.add_argument("--watch", action="store_true", help="揺れと叩いた強さを端末に表示する")
+    ap.add_argument("--open", action="store_true", help="はじまったら、ブラウザでページを開く")
     args = ap.parse_args()
     if args.sensitivity <= 0:
         ap.error("--sensitivity は 0 より大きい数にしてください")
@@ -294,7 +298,7 @@ def main() -> int:
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     print("そよぎ（仮）に振動を渡しています。ブラウザで http://localhost:%d/ を開いてください（終わるときは Ctrl+C）。" % args.port, flush=True)
     try:
-        run(hub, args.sensitivity, args.watch)
+        run(hub, args.sensitivity, args.watch, "http://localhost:%d/" % args.port if args.open else "")
     except RuntimeError as e:
         print("センサーを開けませんでした：%s\nM2 以降の MacBook か、M1 Pro / M1 Max の MacBook Pro で使えます。" % e)
         return 1

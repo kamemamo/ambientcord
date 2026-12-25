@@ -74,7 +74,7 @@
 - 音（「マイクをつなぐ」で実際の値）：`音量`・`低音`・`中音`・`高音`・`音程`
 - 光（「カメラをつなぐ」で実際の値）：`照度`・`赤み`・`緑み`・`青み`
 - センサー（「センサーをつなぐ」で実際の値。M5StickS3、[firmware](firmware/README.md)）：`傾き`・`揺れ`・`ボタン`・`距離`・`室内の照度`・`室温`・`室内の湿度`・`気圧`
-- 振動（「振動をつなぐ」で実際の値。MacBook の内蔵センサー、[mac-sensor](mac-sensor/README.md)）：`振動`・`叩く`
+- 振動（「振動をつなぐ」で実際の値。MacBook の内蔵センサー、[mac-sensor](mac-sensor/README.md)。[マニュアル](https://kamemamo.github.io/ambientcord/mac-sensor/manual.html)）：`振動`・`叩く`
 
 ## 展示モード
 

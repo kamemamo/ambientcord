@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机の振動をつなぐ — そよぎ（仮）マニュアル</title>
+<style>
+:root { --bg: #f3f5f3; --surface: #fff; --ink: #1f2a2a; --muted: #5a6866; --line: #d3dbd8; --accent: #2b6563; --code: #e8edeb; }
+@media (prefers-color-scheme: dark) { :root { --bg: #151b1b; --surface: #1d2524; --ink: #e4eae8; --muted: #9aa9a6; --line: #34403e; --accent: #86c5c0; --code: #263130; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.9 "Hiragino Sans", "Yu Gothic", system-ui, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+h1 { font-size: 28px; line-height: 1.5; margin: 0 0 8px; }
+h2 { font-size: 21px; margin: 56px 0 12px; padding-top: 20px; border-top: 1px solid var(--line); }
+h3 { font-size: 17px; margin: 32px 0 6px; }
+p, ul, ol, table, pre, figure { margin: 0 0 16px; }
+ul, ol { padding-left: 1.5em; }
+li { margin-bottom: 8px; }
+a { color: var(--accent); }
+.lead { color: var(--muted); }
+.get { display: inline-block; padding: 10px 22px; border-radius: 8px; background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 600; }
+code { background: var(--code); border-radius: 4px; padding: 2px 6px; font: .9em/1.6 "SF Mono", Menlo, "Hiragino Sans", monospace; }
+pre { background: var(--code); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+kbd { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; background: var(--surface); font: inherit; font-size: .9em; }
+.wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td:first-child { min-width: 11em; }
+img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<main>
+<h1>机の振動をつなぐ</h1>
+<p class="lead">MacBook を置いた机を指で叩くと、水滴の音が落ち、画面の渦が巻いてほどけます。使うのは MacBook に内蔵されたセンサーだけです。</p>
+<p><a class="get" href="https://github.com/kamemamo/ambientcord/releases/latest/download/soyogi-mac.zip">soyogi-mac.zip をダウンロード</a></p>
+
+<h2>使える Mac</h2>
+<ul>
+<li>使える：M2 以降の MacBook Air・MacBook Pro、M1 Pro・M1 Max の MacBook Pro</li>
+<li>使えない：M1 の MacBook Air、デスクトップの Mac、Intel の Mac</li>
+</ul>
+<p>どの Mac かは、画面左上のアップルマーク → 「この Mac について」で分かります。使えない Mac でも、<a href="https://kamemamo.github.io/ambientcord/">公開ページ</a>で見本の「机を叩く」を選ぶと、作り物の値で動きます。</p>
+
+<h2>はじめかた</h2>
+<h3>1. zip を展開する</h3>
+<p>ダウンロードした <code>soyogi-mac.zip</code> をダブルクリックすると、<code>soyogi-mac</code> というフォルダーができます。中身はばらばらにせず、フォルダーごと好きな場所に置いてください。</p>
+
+<h3>2. ターミナルから動かす</h3>
+<ol>
+<li>「ターミナル」を開きます（<kbd>command</kbd> + <kbd>スペース</kbd> を押して「ターミナル」と入力し、<kbd>return</kbd>）。</li>
+<li><code>bash</code> と入力し、続けて<strong>スペースを 1 つ</strong>入れます。まだ return は押しません。</li>
+<li><code>soyogi-mac</code> フォルダーの <code>はじめる.command</code> を、ターミナルの窓にドラッグします。</li>
+<li><kbd>return</kbd> を押します。</li>
+</ol>
+<p>こんな 1 行になります（場所の部分は、置いたところによって変わります）。</p>
+<pre><code>bash /Users/あなたの名前/soyogi-mac/はじめる.command</code></pre>
+<p>「ダウンロード」フォルダーなどへのアクセスを確かめる画面が出たら、「許可」を押してください。ターミナルが、フォルダーの中のプログラムを読むためのものです。</p>
+
+<h3>3. 音を鳴らして、机を叩く</h3>
+<p>ブラウザで <code>http://localhost:8766/</code> が自動で開きます。</p>
+<ol>
+<li>見本の「机を叩く」を選びます。</li>
+<li>「音を鳴らす」を押します。</li>
+<li>MacBook を置いた机を、指でトンと叩きます。</li>
+</ol>
+<figure>
+<img src="img/connected.png" alt="「振動を止める」ボタンの下に、MacBook の内蔵センサーにつながっています、と出ている">
+<figcaption>つながると、「振動をつなぐ」の欄にこう出ます。「環境を手で動かす」を開くと、いまの振動の値も見られます</figcaption>
+</figure>
+<p>ターミナルの窓にも、いまの揺れと、叩いた回数が出ます。叩いても回数が増えないときは、「うまくいかないとき」を見てください。</p>
+
+<h3>4. 終わる</h3>
+<p>ターミナルの窓で <kbd>control</kbd> + <kbd>C</kbd> を押します。もう使わないときは、<code>soyogi-mac</code> フォルダーをゴミ箱に入れれば、すべて消えます。</p>
+
+<h2>書いてみる</h2>
+<p>足せる言葉は 2 つです。</p>
+<ul>
+<li><code>振動</code>：机や床の揺れの大きさ。すぐ上がり、ゆっくり下がります。</li>
+<li><code>叩く</code>：叩いた瞬間に跳ね上がり、1〜2 秒で消えます。強く叩くほど大きくなります。</li>
+</ul>
+<pre><code>水琴窟 ← 叩く                # 叩くと、水滴が落ちる
+風鈴   ← 叩く                # 叩くと、風鈴がひとつ鳴る
+渦     ← 叩く ゆっくり 1 × 3  # 叩くと、渦が巻いてほどける
+乱れ   ← 振動 ゆっくり 2      # 机が揺れると、流れが細かく乱れる</code></pre>
+<p><code>叩く</code> に <code>ゆっくり</code> をかけると、動きが小さくなります。<code>× 3</code> のように倍率を足すと、はっきり動きます。</p>
+
+<h2>うまくいかないとき</h2>
+<div class="wrap">
+<table>
+<thead><tr><th>こうなった</th><th>こうする</th></tr></thead>
+<tbody>
+<tr><td>叩いても反応しない</td><td>MacBook の近くを、もう少し強く叩いてみてください。やわらかいマットや膝の上では、揺れが届きにくくなります。それでも弱いときは、感度を上げます（下の「感度を変える」）。</td></tr>
+<tr><td>叩いていないのに反応する</td><td>物を置いた、机にぶつかった揺れも <code>叩く</code> になります。内蔵スピーカーの音の揺れを拾うこともあるので、音を小さくするか、ヘッドホンか外のスピーカーを使ってください。感度を下げる方法もあります。</td></tr>
+<tr><td>キーを打っても反応しない</td><td>そういう作りです。キーを打った直後とクリックした直後の揺れは、<code>叩く</code> に入れていません。</td></tr>
+<tr><td>「Python が見つかりません」と出る</td><td>ターミナルで <code>xcode-select --install</code> を実行し、出てきた画面で「インストール」を押します。Apple の無料の道具で、Python が含まれています。終わったら、2 からやり直してください。</td></tr>
+<tr><td>「センサーを開けませんでした」と出る</td><td>その Mac にはセンサーがないか、macOS の更新で読めなくなった可能性があります。「使える Mac」を確かめてください。</td></tr>
+<tr><td>「ポート 8766 を使えません」と出る</td><td>前に動かしたものが残っているかもしれません。ほかのターミナルの窓で <kbd>control</kbd> + <kbd>C</kbd> を押してから、やり直してください。</td></tr>
+<tr><td>ダブルクリックしたら、開けないと言われた</td><td>インターネットから入れたファイルなので、macOS が止めています。2 のとおりターミナルから動かしてください。</td></tr>
+<tr><td>音が出ない</td><td>「音を鳴らす」を押したか、Mac の音量が 0 になっていないかを確かめてください。</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>感度を変える</h3>
+<p>はじめるときの 1 行の最後に、<code>--sensitivity</code> と数を足します。ふつうは 1 で、大きいほど弱い揺れにも反応します。</p>
+<pre><code>bash /Users/あなたの名前/soyogi-mac/はじめる.command --sensitivity 1.5</code></pre>
+<p>反応しすぎるときは <code>0.7</code> のように、1 より小さくします。ただし、とても弱い揺れ（5 mg 未満）は、感度を上げても <code>叩く</code> に入りません。</p>
+
+<h2>しくみと安全</h2>
+<ul>
+<li>ブラウザは MacBook の内蔵センサーを読めません。そこで、小さなプログラムがセンサーを読み、同じ Mac のブラウザに値を渡します。</li>
+<li>待ち受けるのはその Mac の中だけです。揺れの値を記録したり、外に送ったりしません。</li>
+<li>管理者のパスワードは要りません。Mac に何かをインストールすることもありません（Python がないときを除く）。</li>
+<li>キーを打った時刻だけは見ています。キーの揺れを <code>叩く</code> に入れないためで、何を打ったかは読みません。</li>
+<li>ページは文字の表示に Google Fonts を使います。<code>気温</code> や <code>風</code> などの天気の言葉を使って天気を取るときは、天気のサービスにつながります。</li>
+<li>センサーの読み方は、Apple が公開しているものではありません。macOS の更新で動かなくなるかもしれません。</li>
+</ul>
+<p>プログラムの中身は <a href="https://github.com/kamemamo/ambientcord/tree/main/mac-sensor">GitHub</a> で読めます。センサーの読み方は <a href="https://github.com/olvvier/apple-silicon-accelerometer">apple-silicon-accelerometer</a>（MIT）と <a href="https://github.com/ds-kimi/keytremor">keytremor</a>（MIT）を参考にしています。</p>
+</main>
+</body>
+</html>
