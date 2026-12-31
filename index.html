@@ -404,7 +404,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     gcolor: { name: "粒の色", def: 0.5, tip: "粒の色。色のつながりの中の位置" },
     gsize: { name: "粒の大きさ", def: 0.35, tip: "粒の大きさ" },
     gspeed: { name: "粒の速さ", def: 0.15, tip: "粒の漂う速さ" },
-    ring: { name: "音の輪", def: 0.6, tip: "いま鳴っている音を、12 の音を並べた円の上に描く濃さ（0 見えない 〜 1 はっきり）。和音は線で結ばれて形になり、ほかの音は、低いほど円の内側、高いほど外側に灯る。いちばん上がド。行の終わりに 五度 と書くと、半音の順ではなく五度圏の順に並べる" },
+    ring: { name: "音の輪", def: 0.6, tip: "いま鳴っている音を、12 の音を並べた円の上に描く濃さ（0 見えない 〜 1 はっきり）。和音は線で結ばれて形になり、ほかの音は、低いほど円の内側、高いほど外側に灯る。いちばん上がド。行の終わりに 五度 と書くと、半音の順ではなく五度圏の順に並べる。溶ける と書くと、輪を描く代わりに、流れの線と粒が和音の形に寄っていく（線か粒の言葉も書く）" },
     bleed: { name: "にじみ", def: 0.5,  tip: "線や粒のまわりのにじみ" },
     unr:   { name: "うねり", def: 0.5,  tip: "流れのねじれ・ゆっくりした変化・ときどき来る大きな渦" },
     mount: { name: "山", def: 0.3, tip: "重なる丘・山並みの高さとけわしさ（0 なだらかな丘 〜 1 高くけわしい山）" },
@@ -497,7 +497,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     gsize: ["とても小さい（0.3 倍）", "やや大きい（1.3 倍）", "大きい（2.3 倍）", "既定 0.35 で 1 倍。一粒ずつの大きさの違いは残る"],
     gspeed: ["ほぼ止まる", "線のふつうの速さくらい", "速い", "既定 0.15。線の 速さ とは別"],
     bleed: ["くっきり", "ふんわり", "大きくにじむ", "線や粒がないと見えない"],
-    ring: ["見えない", "うっすら", "はっきり", "色は 粒の色 に合わせる（書かないときは背景に合わせた白・墨色）。音を鳴らしていないときも、いまの調の 7 つの音が見える。行の終わりに 五度 で、五度圏の順（ド・ソ・レ・ラ…）に並べる"],
+    ring: ["見えない", "うっすら", "はっきり", "色は 粒の色 に合わせる（書かないときは背景に合わせた白・墨色）。音を鳴らしていないときも、いまの調の 7 つの音が見える。行の終わりに 五度 で、五度圏の順（ド・ソ・レ・ラ…）に並べる。溶ける で、輪を描かず、線と粒が和音の形に寄って流れる（値は寄る強さ。線か粒がないと見えない）"],
     skey: ["ド（C）", "ファ♯（F♯）", "シ（B）", "12 段階。0.18 でレ（D、既定）。値が変わっても、鳴っている和音が終わってから移る。行の終わりに 五度 と書くと、五度圏の順（ド・ソ・レ・ラ・ミ・シ・ファ♯・ド♯・ソ♯・レ♯・ラ♯・ファ）に並ぶ"],
     sbright: ["暗い（フリギア：短調よりさらに暗い）", "中くらい（ドリア：少し切ない）", "明るい（リディア：長調よりさらに明るい）", "6 段階：フリギア・エオリア（短調）・ドリア・ミクソリディア・イオニア（長調）・リディア"],
     sintense: ["静か（音がまれで、和音はゆっくり変わる）", "ほどほど", "激しい（音が細かく続き、和音が速く変わり、音色も明るく強い）", "既定 0.3。音を鳴らすには「音を鳴らす」ボタンも押す"],
@@ -595,7 +595,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     ["振動", "振動をつなぐ", ["振動", "叩く"]]
   ];
   const IN_LIST = IN_GROUPS.flatMap((g) => g[2]);
-  const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "大きさ", "倍音", "五度", "歩く", "くり返す", "繰り返す", "と", "から"];
+  const MODS = ["反転", "ゆっくり", "なじむ", "段階", "近く", "大きさ", "倍音", "五度", "溶ける", "歩く", "くり返す", "繰り返す", "と", "から"];
   // 大きさ n が効く行（音を鳴らす行）
   const FIFTH_KEYS = ["spedal", "skey", "smod", "ring"];   // 行の終わりに 五度 と書ける言葉
   const VOL_KEYS = ["schord", "sbell", "smel", "sbass", "spedal", "sku", "sprime", "sorbit", "spulse", "ssui", "sfurin", "sshishi", "swind", "swater", "swave", "srain", "sthunder", "srumble", "sdrum"];
@@ -675,7 +675,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     };
     try {
       // sources（音の行は「大きさ n」だけでもよい。そのときの値は既定の値）
-      if (peek() && peek().k === "mod" && (peek().w === "大きさ" || peek().w === "倍音" || peek().w === "五度" || peek().w === "歩く" || peek().w === "くり返す" || peek().w === "繰り返す")) b.sources.push({ num: OUT_INFO[out].def });
+      if (peek() && peek().k === "mod" && (peek().w === "大きさ" || peek().w === "倍音" || peek().w === "五度" || peek().w === "溶ける" || peek().w === "歩く" || peek().w === "くり返す" || peek().w === "繰り返す")) b.sources.push({ num: OUT_INFO[out].def });
       else for (;;) {
         const tk = toks[i];
         if (!tk) throw new Error("「と」の後ろに環境を書いてください");
@@ -697,6 +697,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
           else if (tk.w === "大きさ") { b.vol = clamp(needNum("大きさ"), 0, 2); if (!VOL_KEYS.includes(out)) b.warns.push("大きさ は 音を鳴らす行（和音・ベル・旋律・ベース・保続音・句・素数・軌道・脈・水琴窟・風鈴・ししおどし・風の音・水の音・波の音・雨音・遠雷・地鳴り・遠くの太鼓）のときだけ効きます"); }
           else if (tk.w === "歩く" || tk.w === "くり返す" || tk.w === "繰り返す") { b.motion = tk.w === "歩く" ? "walk" : "ostinato"; if (out !== "sbass") b.warns.push(`${tk.w} は ベース のときだけ効きます`); }
           else if (tk.w === "五度") { b.fifth = true; if (!FIFTH_KEYS.includes(out)) b.warns.push("五度 は 保続音・主音・転調・音の輪 のときだけ効きます"); }
+          else if (tk.w === "溶ける") { b.melt = true; if (out !== "ring") b.warns.push("溶ける は 音の輪 のときだけ効きます"); }
           else if (tk.w === "倍音") { b.harm = true; if (out !== "sprime") b.warns.push("倍音 は 素数 のときだけ効きます"); }
           else if (tk.w === "と") throw new Error("「と」は環境どうしをつなぐときに使います");
           else if (tk.w === "なじむ") { const n = peek() && peek().k === "num" ? toks[i++].v : 60; b.mods.push({ op: "fit", sec: clamp(n, 5, 600), lo: null, hi: null }); }
@@ -1266,7 +1267,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
   // [見出し, [[小見出し, 補足, 言葉の一覧], …]]。小見出しが空なら一段だけ
   const VG = [
     ["表現（← の左）", OUT_GROUPS.flatMap(([big, subs]) => subs.map(([sub, ks]) => [big + "・" + sub, "", ks.map((k) => [OUT_INFO[k].name, "out", OUT_INFO[k].tip])]))],
-    ["つなぎ・調整", [["", "", [["←", "mod"], ["と", "mod"], ["反転", "mod"], ["ゆっくり", "mod"], ["なじむ", "mod"], ["×", "mod"], ["+", "mod"], ["段階", "mod"], ["近く", "mod"], ["大きさ", "mod"], ["倍音", "mod"], ["五度", "mod"], ["歩く", "mod"], ["くり返す", "mod"], ["…", "mod"]]]]],
+    ["つなぎ・調整", [["", "", [["←", "mod"], ["と", "mod"], ["反転", "mod"], ["ゆっくり", "mod"], ["なじむ", "mod"], ["×", "mod"], ["+", "mod"], ["段階", "mod"], ["近く", "mod"], ["大きさ", "mod"], ["倍音", "mod"], ["五度", "mod"], ["溶ける", "mod"], ["歩く", "mod"], ["くり返す", "mod"], ["…", "mod"]]]]],
     ["環境（← の右）", IN_GROUPS.map(([name, how, ws]) => [name, how, ws.map((w) => [w, "in"])])],
     ["色", [["", "", Object.keys(COLORS).map((w) => [w, "col"])]]]
   ];
@@ -1883,6 +1884,23 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     const turn = 1 - 0.65 * w;
     const toRad = (P.heading * 360 + 180) * Math.PI / 180, hx = Math.sin(toRad), hy = -Math.cos(toRad);
 
+    // 音の輪 … 溶ける：鳴っている音の形へ、流れを引き寄せる
+    const melt = ring.melt * layer.ring * clamp(P.ring, 0, 1), edges = ring.edges, mR = (ring.R || 1) * 0.5, mW = 1.1 / (ring.R || 1);
+    const drops = melt > 0.01 && !reduce ? ring.notes.filter((n) => n.age < 2.2).map((n) => {
+      const g = n.age / 2.2; return { x: n.x, y: n.y, r: ring.R * 0.5 * (1 - (1 - g) * (1 - g)), w: ring.R * 0.16, s: melt * 2.2 * (1 - g) };
+    }) : [];
+
+    // 生まれ変わる線と粒の一部は、和音の辺の近くから流れ始める（形が見えるだけの線が集まるように）
+    const nearChord = (xs, ys, i) => {
+      if (melt < 0.01 || !edges.length || Math.random() > 0.45 * melt) return;
+      const es = edges[Math.floor(Math.random() * edges.length)], per = es.reduce((a, e) => a + e.len, 0);
+      if (Math.random() > es[0].v) return;
+      let q = Math.random() * per, e = es[0];
+      for (e of es) { if (q < e.len) break; q -= e.len; }
+      const o = (Math.random() + Math.random() - 1) * mR * 0.7;
+      xs[i] = e.ax + e.tx * q - e.ty * o; ys[i] = e.ay + e.ty * q + e.tx * o;
+    };
+
     // (x, y) での流れの向き (fx, fy：長さ 1) と、その場所の速さの倍率 (fs) を求める
     let fx = 0, fy = 0, fs = 1;
     function field(x, y) {
@@ -1907,6 +1925,35 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
           vy += (dx / d) * s + (dy / d) * s * 0.25;
         }
       }
+      if (melt > 0.01) {
+        // 音の輪が溶けているとき：和音の辺へ寄り、辺に沿って流れる。線が集まったところに、和音の形が濃淡で浮かぶ
+        // 場所をゆっくりした揺れでずらしてから測るので、辺はまっすぐにならず、たわみながら動く。辺のすぐそばでは引く力を弱めて、1 本に重ならず帯になって流れるようにする
+        const wx = x + noise(x * mW + 3.1, y * mW + 7.7, tSec * 0.05) * mR * 0.75, wy = y + noise(x * mW + 11.4, y * mW + 2.6, tSec * 0.05 + 9) * mR * 0.75;
+        // 和音ごとに、いちばん近い辺に寄る（細い三角形で、向かい合う辺が打ち消し合わないように）。角の近くでは、となりの辺となめらかに混ぜて、丸く曲がる
+        for (let c = 0; c < edges.length; c++) {
+          const es = edges[c]; let bd = mR;
+          for (let i = 0; i < es.length; i++) {
+            const e = es[i], rx = wx - e.ax, ry = wy - e.ay, q = clamp(rx * e.tx + ry * e.ty, 0, e.len);
+            e.nx = rx - e.tx * q; e.ny = ry - e.ty * q; e.d = Math.sqrt(e.nx * e.nx + e.ny * e.ny) + 0.001;
+            if (e.d < bd) bd = e.d;
+          }
+          if (bd >= mR) continue;
+          let sw = 0, tx = 0, ty = 0, nx = 0, ny = 0;
+          for (let i = 0; i < es.length; i++) {
+            const e = es[i], w = Math.exp((bd - e.d) / (mR * 0.13));
+            sw += w; tx += e.tx * w; ty += e.ty * w; nx += (e.nx / e.d) * w; ny += (e.ny / e.d) * w;
+          }
+          const f = 1 - bd / mR, b = Math.min(1, bd / (mR * 0.36)), pull = (melt * es[0].v * 2.6 * f * b * b) / sw, along = (melt * es[0].v * 2.6 * f) / sw;
+          vx += tx * along - nx * pull; vy += ty * along - ny * pull;
+        }
+        // 一つずつ鳴る音：鳴った場所から波紋が広がり、流れを外へ押す
+        for (let i = 0; i < drops.length; i++) {
+          const n = drops[i], dx = x - n.x, dy = y - n.y, d = Math.sqrt(dx * dx + dy * dy) + 0.001, g = (d - n.r) / n.w;
+          if (g > 2 || g < -2) continue;
+          const f = n.s * Math.exp(-g * g * 2);
+          vx += (dx / d) * f; vy += (dy / d) * f;
+        }
+      }
       const len = Math.hypot(vx, vy) || 1;
       fx = vx / len; fy = vy / len;
       fs = Math.max(0.3, 1 + u * 0.7 * qy * 2);   // うねりがあると、速く流れる所と淀む所ができる
@@ -1927,7 +1974,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         const sp = speed * spd[i] * fs;   // 線ごとの速さ × 場所の速さ
         const nx = x + fx * sp, ny = y + fy * sp;
         life[i] -= dtf;
-        if (life[i] <= 0 || nx < -2 || ny < -2 || nx > W + 2 || ny > H + 2) { seed(i); continue; }
+        if (life[i] <= 0 || nx < -2 || ny < -2 || nx > W + 2 || ny > H + 2) { seed(i); nearChord(px, py, i); continue; }
         const p = paths[i % 3]; p.moveTo(x, y); p.lineTo(nx, ny);
         px[i] = nx; py[i] = ny;
       }
@@ -1962,7 +2009,7 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
         const sp = gspeed * gsp[i] * fs;
         const nx = x + fx * sp, ny = y + fy * sp;
         glife[i] -= dtf;
-        if (glife[i] <= 0 || nx < -4 || ny < -4 || nx > W + 4 || ny > H + 4) { seedGrain(i); continue; }
+        if (glife[i] <= 0 || nx < -4 || ny < -4 || nx > W + 4 || ny > H + 4) { seedGrain(i); nearChord(gx, gy, i); continue; }
         gx[i] = nx; gy[i] = ny;
         // 生まれてすぐと消える前は小さく、ときどき瞬く
         const lifeF = Math.min(1, glife[i] / 40, (gmax[i] - glife[i]) / 40);
@@ -2015,27 +2062,26 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
      - 和音：鳴っている音を円の上に灯し、線で結んで形にする。同じ和音でも、並べ方で形が変わる
      - 一つずつ鳴る音：高さで中心からの遠さが決まる（1 オクターブ上がると、同じ向きのまま外側へ。上から見た螺旋）。
        鳴った瞬間に波紋が広がる。旋律・句・軌道・ベース は、前の音から線でつなぐ
-     線の跡に埋もれず、跡も残さないよう、絵の上に重ねた別の画面に描く */
+     線の跡に埋もれず、跡も残さないよう、絵の上に重ねた別の画面に描く。
+     溶ける と書いたときは何も描かず、線と粒の流れ（step の field）を、和音の形と水滴の波紋へ寄せる */
   const ringCv = $("ring"), rg = ringCv.getContext("2d");
-  const ring = { k: null, sc: new Float32Array(12), root: new Float32Array(12), lv: 0, ped: 0, skip: 0 };
+  const ring = { k: null, melt: 0, sc: new Float32Array(12), root: new Float32Array(12), lv: 0, ped: 0, chords: [], notes: [], pedal: [], edges: [] };
   const LINE_KINDS = ["mel", "ku", "orbit", "bass"];
   function ringPos(p, k) {   // 高さ（MIDI 番号。小数でもよい）→ 円の上の向き。k は 0 半音の順 → 1 五度圏の順
     const q = Math.round(p), f = (p - q) / 12, a = (q / 12 + f) * 2 * Math.PI, b = ((q * 7) / 12 + f) * 2 * Math.PI;
     // 並べ替えると、ド・レ・ミ・ファ♯… は同じ場所に残り、ド♯・レ♯・ファ… は円の真ん中を通って向かい側へ移る
     return [Math.sin(a) + (Math.sin(b) - Math.sin(a)) * k, -Math.cos(a) + (Math.cos(a) - Math.cos(b)) * k];
   }
-  function drawRing(dt) {
-    const on = layer.ring > 0.005;
-    if (ringCv.hidden === on) ringCv.hidden = !on;
-    if (!on) { ring.k = null; return; }
-    const dpr = view.lite ? 1 : Math.min(2, window.devicePixelRatio || 1), cw = Math.round(W * dpr), ch = Math.round(H * dpr);
-    if (ringCv.width !== cw || ringCv.height !== ch) { ringCv.width = cw; ringCv.height = ch; }
-    rg.setTransform(dpr, 0, 0, dpr, 0, 0); rg.clearRect(0, 0, W, H);
+  // いま鳴っている音の、画面の上の場所と強さを求める（輪を描くときも、溶けて流れに現れるときも、これを使う）
+  function ringTick(dt) {
+    ring.chords.length = ring.notes.length = ring.pedal.length = ring.edges.length = 0;
+    if (layer.ring <= 0.005) { ring.k = null; return; }
     // いまの主音と旋法。音を鳴らしていないときは、書かれた値から
     const root = snd.on ? snd.root || rootNow() : rootNow(), scale = modeNow()[1];
-    const kt = program.ring ? (program.ring.fifth ? 1 : 0) : ring.k || 0, e1 = 1 - Math.exp(-dt / 0.6);
+    const pr = program.ring, kt = pr ? (pr.fifth ? 1 : 0) : ring.k || 0, mt = pr ? (pr.melt ? 1 : 0) : ring.melt, e1 = 1 - Math.exp(-dt / 0.6);
     const first = ring.k == null;
     ring.k = first ? kt : Math.abs(kt - ring.k) < 0.002 ? kt : ring.k + (kt - ring.k) * e1;
+    ring.melt = first ? mt : Math.abs(mt - ring.melt) < 0.002 ? mt : ring.melt + (mt - ring.melt) * e1;
     for (let p = 0; p < 12; p++) {   // 調が変わると、2 秒ほどかけて灯りが移る
       const inS = scale.includes((((p - root) % 12) + 12) % 12) ? 1 : 0, isR = root % 12 === p ? 1 : 0;
       ring.sc[p] = first ? inS : ring.sc[p] + (inS - ring.sc[p]) * e1;
@@ -2043,14 +2089,54 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     }
     const heard = snd.on && snd.ac && snd.ac.state === "running" && !hushing() ? layer.snd : 0;
     ring.lv += (heard - ring.lv) * (1 - Math.exp(-dt / 0.8));
+    const md = Math.min(W, H), R = ring.R = md * 0.29, cx = W / 2, cy = H / 2, k = ring.k, five = k > 0.5;
+    const at = ring.at = (p, rr) => { const [x, y] = ringPos(p, k); return [cx + x * rr, cy + y * rr]; };
+    const rad = (m) => R * clamp(0.5 + (m - 36) * 0.0195, 0.35, 1.68);   // 1 オクターブで、円の半径の 0.23 倍ずつ外へ
+    if (ring.lv < 0.005 || !snd.ac) return;
 
+    const t = snd.ac.currentTime - (snd.ac.outputLatency || 0), lv = ring.lv;   // 耳に届く時刻に合わせる
+    // 保続音：低い主音（と 5 度）が、円の内側でふくらんだり、しぼんだりする
+    const pd = snd.ped, pv = pd && !pd.switchAt ? pd.lvl || 0 : 0;
+    ring.ped += (pv - ring.ped) * (1 - Math.exp(-dt / 2));
+    if (pd && ring.ped > 0.01) (pd.fifth ? [0, 7.02] : [0]).forEach((iv, i) => { const [x, y] = at(pd.midi + iv, rad(pd.midi + iv)); ring.pedal.push({ x, y, size: i ? 4 : 6.5, v: ring.ped * lv }); });
+    // 和音：円の上の点を、並び順に結ぶ
+    const order = (p) => ((((five ? p * 7 : p) % 12) + 12) % 12), prev = {};
+    snd.marks.forEach((c) => {
+      const x = t - c.t;
+      if (c.kind === "chord") {
+        if (x < 0 || t > c.end) return;
+        const env = x < c.a ? x / c.a : x < c.L ? 1 : 1 - (x - c.L) / c.rel, v = clamp(env, 0, 1) * c.lv * lv;
+        if (v < 0.01) return;
+        const pcs = [...new Set(c.tones.map((n) => ((n % 12) + 12) % 12))].sort((a, b) => order(a) - order(b));
+        ring.chords.push({ pts: pcs.map((p) => at(p, R)), v });
+        return;
+      }
+      // 一つずつ鳴る音
+      const p0 = prev[c.kind], line = LINE_KINDS.includes(c.kind);
+      if (line) prev[c.kind] = c;
+      if (x < 0 || x > c.dec) return;
+      const [px, py] = at(c.midi, rad(c.midi)), from = line && p0 && c.t > p0.t && c.t - p0.t < 4 ? at(p0.midi, rad(p0.midi)) : null;
+      ring.notes.push({ x: px, y: py, from, age: x, kind: c.kind, v: Math.min(1, x / 0.03) * Math.pow(1 - x / c.dec, 1.6) * lv });
+    });
+    // 溶ける：和音の辺を、流れを引き寄せる線として渡す（時計回り）
+    if (ring.melt > 0.01) ring.chords.forEach(({ pts, v }) => ring.edges.push(pts.map(([ax, ay], i) => {
+      const [bx, by] = pts[(i + 1) % pts.length], dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 0.001;
+      return { ax, ay, tx: dx / len, ty: dy / len, len, v };
+    })));
+  }
+  function drawRing() {
+    const on = layer.ring > 0.005 && ring.melt < 0.995;
+    if (ringCv.hidden === on) ringCv.hidden = !on;
+    if (!on || ring.k == null) return;
+    const dpr = view.lite ? 1 : Math.min(2, window.devicePixelRatio || 1), cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    if (ringCv.width !== cw || ringCv.height !== ch) { ringCv.width = cw; ringCv.height = ch; }
+    rg.setTransform(dpr, 0, 0, dpr, 0, 0); rg.clearRect(0, 0, W, H);
     const sk = bgNow(), gb = program.gcolor;
     const col = gb ? rampColor(gb.ramp || DEFAULT_RAMP, P.gcolor) : [0, 0, (lumOf(sk.top) + lumOf(sk.bot)) / 2 < 0.48 ? 94 : 18];
-    const A = clamp(P.ring, 0, 1) * layer.ring, ink = (a) => `hsla(${col[0].toFixed(1)},${col[1].toFixed(0)}%,${col[2].toFixed(0)}%,${clamp(a * A, 0, 1).toFixed(3)})`;
-    const md = Math.min(W, H), R = md * 0.29, cx = W / 2, cy = H / 2, u = clamp(md / 600, 0.6, 2.2), k = ring.k;
-    const at = (p, rr) => { const [x, y] = ringPos(p, k); return [cx + x * rr, cy + y * rr]; };
-    const rad = (m) => R * clamp(0.5 + (m - 36) * 0.0195, 0.35, 1.68);   // 1 オクターブで、円の半径の 0.23 倍ずつ外へ
+    const A = clamp(P.ring, 0, 1) * layer.ring * (1 - ring.melt), ink = (a) => `hsla(${col[0].toFixed(1)},${col[1].toFixed(0)}%,${col[2].toFixed(0)}%,${clamp(a * A, 0, 1).toFixed(3)})`;
+    const { R, at, k, lv } = ring, cx = W / 2, cy = H / 2, u = clamp(Math.min(W, H) / 600, 0.6, 2.2);
     const dot = (x, y, r, a) => { rg.fillStyle = ink(a); rg.beginPath(); rg.arc(x, y, r, 0, Math.PI * 2); rg.fill(); };
+    const glow = (x, y, r, a) => { dot(x, y, r * 2.6, a * 0.16); dot(x, y, r, a); };
     rg.lineCap = rg.lineJoin = "round";
 
     /* ---- 円と 12 の音 ---- */
@@ -2068,43 +2154,23 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
       dot(x, y, (1.6 + 1.6 * ring.sc[p]) * u, 0.3 + 0.45 * ring.sc[p]);
       if (ring.root[p] > 0.02) { rg.lineWidth = 1.2 * u; rg.strokeStyle = ink(0.7 * ring.root[p]); rg.beginPath(); rg.arc(x, y, 8 * u, 0, Math.PI * 2); rg.stroke(); }
     }
-    if (ring.lv < 0.005 || !snd.ac) return;
 
     /* ---- 鳴っている音 ---- */
-    const t = snd.ac.currentTime - (snd.ac.outputLatency || 0), lv = ring.lv;   // 耳に届く時刻に合わせる
-    const glow = (x, y, r, a) => { dot(x, y, r * 2.6, a * 0.16); dot(x, y, r, a); };
-    // 保続音：低い主音（と 5 度）が、円の内側でふくらんだり、しぼんだりする
-    const pd = snd.ped, pv = pd && !pd.switchAt ? pd.lvl || 0 : 0;
-    ring.ped += (pv - ring.ped) * (1 - Math.exp(-dt / 2));
-    if (pd && ring.ped > 0.01) (pd.fifth ? [0, 7.02] : [0]).forEach((iv, i) => { const [x, y] = at(pd.midi + iv, rad(pd.midi + iv)); glow(x, y, (i ? 4 : 6.5) * u * (0.6 + 0.4 * ring.ped), ring.ped * lv * 0.7); });
-    // 和音：円の上の点を、並び順に線で結ぶ
-    const order = (p) => ((((five ? p * 7 : p) % 12) + 12) % 12);
-    snd.marks.forEach((c) => {
-      if (c.kind !== "chord" || t < c.t || t > c.end) return;
-      const x = t - c.t, env = x < c.a ? x / c.a : x < c.L ? 1 : 1 - (x - c.L) / c.rel, v = clamp(env, 0, 1) * c.lv * lv;
-      if (v < 0.01) return;
-      const pcs = [...new Set(c.tones.map((n) => ((n % 12) + 12) % 12))].sort((a, b) => order(a) - order(b)), pts = pcs.map((p) => at(p, R));
+    ring.pedal.forEach(({ x, y, size, v }) => glow(x, y, size * u * (0.6 + 0.4 * ring.ped), v * 0.7));
+    ring.chords.forEach(({ pts, v }) => {
       rg.beginPath(); pts.forEach(([px, py], i) => (i ? rg.lineTo(px, py) : rg.moveTo(px, py))); rg.closePath();
       rg.fillStyle = ink(0.1 * v); rg.fill();
       rg.lineWidth = 1.8 * u; rg.strokeStyle = ink(0.75 * v); rg.stroke();
       pts.forEach(([px, py]) => glow(px, py, 5 * u, v));
     });
-    // 一つずつ鳴る音
-    const prev = {};
-    snd.marks.forEach((n) => {
-      if (n.kind === "chord") return;
-      const x = t - n.t, p0 = prev[n.kind];
-      if (LINE_KINDS.includes(n.kind)) prev[n.kind] = n;
-      if (x < 0 || x > n.dec) return;
-      const v = Math.min(1, x / 0.03) * Math.pow(1 - x / n.dec, 1.6) * lv, [px, py] = at(n.midi, rad(n.midi));
-      if (p0 && n.t > p0.t && n.t - p0.t < 4 && LINE_KINDS.includes(n.kind)) {   // 前の音から線を引く
-        const [qx, qy] = at(p0.midi, rad(p0.midi));
-        rg.lineWidth = 1.1 * u; rg.strokeStyle = ink(0.5 * v); rg.beginPath(); rg.moveTo(qx, qy); rg.lineTo(px, py); rg.stroke();
+    ring.notes.forEach((n) => {
+      if (n.from) {   // 前の音から線を引く
+        rg.lineWidth = 1.1 * u; rg.strokeStyle = ink(0.5 * n.v); rg.beginPath(); rg.moveTo(n.from[0], n.from[1]); rg.lineTo(n.x, n.y); rg.stroke();
       }
-      glow(px, py, (n.kind === "bass" ? 5 : 3.6) * u, v);
-      if (!reduce && x < 1.6) {   // 波紋
-        const g = x / 1.6; rg.lineWidth = 1.1 * u; rg.strokeStyle = ink(0.55 * (1 - g) * (1 - g) * lv);
-        rg.beginPath(); rg.arc(px, py, (4 + 26 * (1 - (1 - g) * (1 - g))) * u, 0, Math.PI * 2); rg.stroke();
+      glow(n.x, n.y, (n.kind === "bass" ? 5 : 3.6) * u, n.v);
+      if (!reduce && n.age < 1.6) {   // 波紋
+        const g = n.age / 1.6; rg.lineWidth = 1.1 * u; rg.strokeStyle = ink(0.55 * (1 - g) * (1 - g) * lv);
+        rg.beginPath(); rg.arc(n.x, n.y, (4 + 26 * (1 - (1 - g) * (1 - g))) * u, 0, Math.PI * 2); rg.stroke();
       }
     });
   }
@@ -2152,8 +2218,9 @@ details.env summary { cursor: pointer; padding-block: 10px; font-weight: 500; }
     layer.land += (lt.land - layer.land) * le;
     layer.sand += (lt.sand - layer.sand) * le;
     if (snd.on) soundTick();
+    ringTick(dtSec);
     if (N > 0) step(dtf);
-    drawRing(dtSec);
+    drawRing();
     if ((meterN = (meterN + 1) % 2) === 0) meterTick();   // 2 フレームに 1 回
     requestAnimationFrame(frame);
   }
